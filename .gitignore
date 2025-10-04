@@ -27,3 +27,6 @@ out/
 
 # Logs
 *.log
+
+# Database data
+postgres-data/
