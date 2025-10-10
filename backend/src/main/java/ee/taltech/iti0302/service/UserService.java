@@ -1,9 +1,10 @@
 package ee.taltech.iti0302.service;
-import ee.taltech.iti0302.entity.User;
-import ee.taltech.iti0302.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import ee.taltech.iti0302.entity.User;
+import ee.taltech.iti0302.repository.UserRepository;
 
 @Service
 
@@ -17,7 +18,7 @@ public class UserService {
 
     public User registerUser(String firstName, String lastName, String email, String password) {
         //Validate email domain
-        if (!email.endsWith("taltech.ee")) {
+        if (!email.endsWith("@taltech.ee")) {
             throw new IllegalArgumentException("Email must be an @taltech.ee domain");
         }
 
