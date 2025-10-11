@@ -1,4 +1,4 @@
-import { UserRegistrationRequest, UserRegistrationResponse } from '@/types/auth'
+import { LoginRequest, LoginResponse, UserRegistrationRequest, UserRegistrationResponse } from '@/types/auth'
 
 const API_BASE_URL = 'http://localhost:8081/api'
 
@@ -28,6 +28,13 @@ class ApiService {
 
     async registerUser(data: UserRegistrationRequest): Promise<UserRegistrationResponse> {
         return this.request<UserRegistrationResponse>('/users/register', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        })
+    }
+
+    async loginUser(data: LoginRequest): Promise<LoginResponse> {
+        return this.request<LoginResponse>('/users/login', {
             method: 'POST',
             body: JSON.stringify(data),
         })

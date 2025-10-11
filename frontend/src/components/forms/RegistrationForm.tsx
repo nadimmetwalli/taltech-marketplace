@@ -6,6 +6,7 @@ import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import { apiService } from '@/lib/api'
 import { UserRegistrationRequest, FormErrors } from '@/types/auth'
+import Link from 'next/link'
 
 export default function RegistrationForm() {
     const router = useRouter()
@@ -99,12 +100,18 @@ export default function RegistrationForm() {
 
             {/* Tab buttons */}
             <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
-                <button className="flex-1 py-2 px-4 text-sm font-medium text-gray-500 rounded-md">
+                <Link 
+                    href="/login"
+                    className="flex-1 py-2 px-4 text-sm font-medium text-gray-500 rounded-md hover:bg-gray-200 text-center"
+                >
                     Sign In
-                </button>
-                <button className="flex-1 py-2 px-4 text-sm font-medium text-white bg-gradient-to-r from-pink-500 to-pink-600 rounded-md">
+                </Link>
+                <Link 
+                    href="/register"
+                    className="flex-1 py-2 px-4 text-sm font-medium text-white bg-gradient-to-r from-pink-500 to-pink-600 rounded-md text-center"
+                >
                     Sign Up
-                </button>
+                </Link>
             </div>
 
             {/* Form */}
