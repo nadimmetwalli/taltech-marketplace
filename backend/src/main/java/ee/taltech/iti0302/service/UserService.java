@@ -1,15 +1,18 @@
 package ee.taltech.iti0302.service;
+
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import ee.taltech.iti0302.dto.UserRegistrationRequest;
+import ee.taltech.iti0302.dto.UserRegistrationResponse;
 import ee.taltech.iti0302.entity.User;
+import ee.taltech.iti0302.mapper.UserMapper;
 import ee.taltech.iti0302.repository.UserRepository;
 
 @Service
-
 public class UserService {
     
     @Autowired
@@ -17,24 +20,53 @@ public class UserService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+    
+    @Autowired
+    private UserMapper userMapper;
 
-    public User registerUser(String firstName, String lastName, String email, String password) {
-        //Validate email domain
-        if (!email.endsWith("@taltech.ee")) {
+    /**
+     * Register a new user using DTO-based approach with MapStruct mapping.
+     * 
+     * @param request the user registration request DTO
+     * @return UserRegistrationResponse DTO with created user data
+     */
+    public UserRegistrationResponse registerUser(UserRegistrationRequest request) {
+        // Validate email domain
+        if (!request.getEmail().endsWith("@taltech.ee")) {
             throw new IllegalArgumentException("Email must be an @taltech.ee domain");
         }
 
-        //Check if email already exists
-        if (userRepository.existsByEmail(email)) {
+        // Check if email already exists
+        if (userRepository.existsByEmail(request.getEmail())) {
             throw new IllegalArgumentException("Email already exists");
         }
 
-        // Encrypt password
-        String encryptedPassword = passwordEncoder.encode(password);
+        // Use MapStruct to convert DTO to entity
+        User user = userMapper.toEntity(request);
+        
+        // Set the encoded password (MapStruct ignores this field)
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        //Create and save a user
-        User user = new User(firstName, lastName, email, encryptedPassword);
-        return userRepository.save(user);
+        // Save the user
+        User savedUser = userRepository.save(user);
+        
+        // Use MapStruct to convert entity back to response DTO
+        return userMapper.toResponse(savedUser);
+    }
+
+    /**
+     * Legacy method for backwards compatibility.
+     * Delegates to the new DTO-based method.
+     */
+    @Deprecated
+    public User registerUser(String firstName, String lastName, String email, String password) {
+        UserRegistrationRequest request = new UserRegistrationRequest(firstName, lastName, email, password);
+        UserRegistrationResponse response = registerUser(request);
+        
+        // Convert response back to User entity for compatibility
+        return userRepository.findByEmail(email).orElseThrow(
+            () -> new RuntimeException("User not found after registration")
+        );
     }
 
     public User authenticateUser(String email, String password) {

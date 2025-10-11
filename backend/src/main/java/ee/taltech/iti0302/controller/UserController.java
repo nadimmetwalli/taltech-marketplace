@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import ee.taltech.iti0302.dto.UserRegistrationRequest;
 import ee.taltech.iti0302.dto.UserRegistrationResponse;
 import ee.taltech.iti0302.entity.User;
-import ee.taltech.iti0302.mapper.UserMapper;
 import ee.taltech.iti0302.service.UserService;
 import ee.taltech.iti0302.dto.LoginRequest;
 import ee.taltech.iti0302.dto.LoginResponse;
@@ -25,22 +24,11 @@ public class UserController {
     @Autowired
     private UserService userService;
     
-    @Autowired
-    private UserMapper userMapper;
-    
     @PostMapping("/register")
     public ResponseEntity<UserRegistrationResponse> registerUser(@RequestBody UserRegistrationRequest request) {
         try {
-            // Register the user
-            User user = userService.registerUser(
-                request.getFirstName(),
-                request.getLastName(), 
-                request.getEmail(),
-                request.getPassword()
-            );
-            
-            // Convert to response DTO
-            UserRegistrationResponse response = userMapper.toResponse(user);
+            // Use the new DTO-based service method with MapStruct mapping
+            UserRegistrationResponse response = userService.registerUser(request);
             
             // Return 201 Created with user data
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
