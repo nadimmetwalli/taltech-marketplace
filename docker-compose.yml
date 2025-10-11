@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:14.1
+    container_name: taltech-marketplace-db
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=docker
