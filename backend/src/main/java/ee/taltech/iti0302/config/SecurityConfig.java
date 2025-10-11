@@ -11,6 +11,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import static org.springframework.http.HttpMethod.POST;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -26,7 +28,8 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Enable CORS
             .csrf(csrf -> csrf.disable()) // Disable CSRF for API testing
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/users/register").permitAll() // Allow registration without authentication
+                .requestMatchers(POST, "/api/users/register").permitAll() // Allow registration without authentication
+                .requestMatchers(POST, "/api/users/login").permitAll()  // Allow login without authentication
                 .anyRequest().authenticated()
             );
         return http.build();

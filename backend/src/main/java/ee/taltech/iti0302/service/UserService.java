@@ -1,4 +1,6 @@
 package ee.taltech.iti0302.service;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,5 +35,26 @@ public class UserService {
         //Create and save a user
         User user = new User(firstName, lastName, email, encryptedPassword);
         return userRepository.save(user);
+    }
+
+    public User authenticateUser(String email, String password) {
+        System.out.println("DEBUG: Attempting login for email: " + email);
+        
+        // Find user by email
+        Optional<User> optionalUser = userRepository.findByEmail(email);
+        if (!optionalUser.isPresent()) {
+            System.out.println("DEBUG: User not found");
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+        User user = optionalUser.get();
+        
+        // Check password using BCrypt
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            System.out.println("DEBUG: Password doesn't match");
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+        
+        System.out.println("DEBUG: Login successful for user: " + user.getFirstName());
+        return user;
     }
 }
