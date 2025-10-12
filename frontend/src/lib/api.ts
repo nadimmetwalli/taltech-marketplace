@@ -65,6 +65,27 @@ class ApiService {
             body: JSON.stringify(data),
         })
     }
+
+      async getOrders() {
+        const r = await fetch(`${API_BASE_URL}/orders`, { cache: 'no-store' })
+        if (!r.ok) throw new Error('Failed to fetch orders')
+        return r.json()
+  }
+
+      async createOrder(body: { productId: number; quantity: number; customerName: string }) {
+        const r = await fetch(`${API_BASE_URL}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        })
+        if (!r.ok) throw new Error(await r.text())
+        return r.json()
+    }
+
+    async deleteOrder(id: number) {
+        const r = await fetch(`${API_BASE_URL}/orders/${id}`, { method: 'DELETE' })
+        if (!r.ok && r.status !== 204) throw new Error('Delete failed')
+    }
 }
 
 export const apiService = new ApiService()
