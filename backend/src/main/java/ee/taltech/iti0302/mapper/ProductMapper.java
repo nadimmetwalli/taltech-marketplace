@@ -3,35 +3,29 @@ package ee.taltech.iti0302.mapper;
 import ee.taltech.iti0302.dto.ProductCreationRequest;
 import ee.taltech.iti0302.dto.ProductCreationResponse;
 import ee.taltech.iti0302.entity.Product;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
-import java.math.BigDecimal;
+/**
+ * MapStruct mapper for converting between Product entities and DTOs.
+ * This interface will be automatically implemented by MapStruct at compile time.
+ */
+@Mapper(componentModel = "spring")
+public interface ProductMapper {
 
-@Component
-public class ProductMapper {
+    ProductMapper INSTANCE = Mappers.getMapper(ProductMapper.class);
 
-    // Convert DTO to Entity (for saving to database)
-    public Product toEntity(ProductCreationRequest request) {
-        return new Product(
-                request.getName(),
-                request.getDescription(),
-                request.getPrice()
-        );
-    }
+    /**
+     * Convert ProductCreationRequest DTO to Product entity.
+     * createdAt and id are ignored since they're handled automatically.
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    Product toEntity(ProductCreationRequest request);
 
-    // Convert Entity to Response DTO (for sending back to frontend)
-    public ProductCreationResponse toResponse(Product product) {
-        ProductCreationResponse response = new ProductCreationResponse();
-        response.setId(product.getId());
-        response.setName(product.getName());
-        response.setDescription(product.getDescription());
-        response.setPrice(product.getPrice());
-        response.setCreatedAt(product.getCreatedAt());
-        return response;
-    }
-
-    // NEW: Convert individual fields to Entity
-    public Product toEntity(String name, String description, BigDecimal price) {
-        return new Product(name, description, price);
-    }
+    /**
+     * Convert Product entity to ProductCreationResponse DTO.
+     */
+    ProductCreationResponse toResponse(Product product);
 }

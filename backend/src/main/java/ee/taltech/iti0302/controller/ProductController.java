@@ -1,13 +1,12 @@
 package ee.taltech.iti0302.controller;
 
+import ee.taltech.iti0302.dto.ProductCreationRequest;
+import ee.taltech.iti0302.dto.ProductCreationResponse;
+import ee.taltech.iti0302.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import ee.taltech.iti0302.dto.ProductCreationRequest;
-import ee.taltech.iti0302.dto.ProductCreationResponse;
-import ee.taltech.iti0302.service.ProductService;
 
 import java.util.List;
 
@@ -19,24 +18,25 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
+    /**
+     * Create a new product using DTO-based mapping.
+     */
     @PostMapping
     public ResponseEntity<ProductCreationResponse> createProduct(@RequestBody ProductCreationRequest request) {
         try {
-            // Create product and get response DTO directly from service
-            ProductCreationResponse response = productService.createProduct(
-                    request.getName(),
-                    request.getDescription(),
-                    request.getPrice()
-            );
+            // Use DTO-based service method (handled by MapStruct mapper)
+            ProductCreationResponse response = productService.createProduct(request);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
     }
 
+    /**
+     * Get all products as response DTOs.
+     */
     @GetMapping
     public ResponseEntity<List<ProductCreationResponse>> getAllProducts() {
-        // Retrieve all products
         List<ProductCreationResponse> response = productService.getAllProducts();
         return ResponseEntity.ok(response);
     }
