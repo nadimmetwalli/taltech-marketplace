@@ -8,6 +8,7 @@ import ee.taltech.iti0302.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -19,24 +20,34 @@ public class ProductService {
     @Autowired
     private ProductMapper productMapper;
 
-    // Create a product
-    public ProductCreationResponse createProduct(String name, String description, java.math.BigDecimal price) {
-        if (name == null || name.isBlank()) {
+    /**
+     * Create a new product using DTO-based mapping.
+     */
+    public ProductCreationResponse createProduct(ProductCreationRequest request) {
+        // Validation
+        if (request.getName() == null || request.getName().isBlank()) {
             throw new IllegalArgumentException("Product name cannot be empty");
         }
-        if (price == null || price.compareTo(java.math.BigDecimal.ZERO) < 0) {
+        if (request.getPrice() == null || request.getPrice().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Price must be positive");
         }
 
-        Product product = new Product(name, description, price);
+        // Use MapStruct to convert DTO → Entity
+        Product product = productMapper.toEntity(request);
+
+        // Save to database
         Product savedProduct = productRepository.save(product);
+
+        // Convert Entity → Response DTO
         return productMapper.toResponse(savedProduct);
     }
 
-    // Retrieve all products
+    /**
+     * Get all products as response DTOs.
+     */
     public List<ProductCreationResponse> getAllProducts() {
-        List<Product> products = productRepository.findAll();
-        return products.stream()
+        return productRepository.findAll()
+                .stream()
                 .map(productMapper::toResponse)
                 .toList();
     }
