@@ -1,0 +1,8 @@
+POST http://localhost:8081/api/products
+Content-Type: application/json
+
+{
+  "name": "Mobile",
+  "description": "High-end gaming mobile with chinese chip",
+  "price": 1200.00
+}
