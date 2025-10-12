@@ -29,7 +29,7 @@ public class OrderController {
 
     @GetMapping
     public List<OrderResponse> list() {
-        return service.list(); // 200 ok
+        return service.list(); // 200 o
     }
 
     @GetMapping("/{id}")
