@@ -1,4 +1,15 @@
-import { LoginRequest, LoginResponse, UserRegistrationRequest, UserRegistrationResponse } from '@/types/auth'
+import {
+  LoginRequest,
+  LoginResponse,
+  UserRegistrationRequest,
+  UserRegistrationResponse,
+} from '@/types/auth'
+
+import {
+  Product,
+  ProductCreationRequest,
+  ProductCreationResponse,
+} from '@/types/product'
 
 const API_BASE_URL = 'http://localhost:8081/api'
 
@@ -35,6 +46,21 @@ class ApiService {
 
     async loginUser(data: LoginRequest): Promise<LoginResponse> {
         return this.request<LoginResponse>('/users/login', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        })
+    }
+
+    // ===== Product endpoints =====
+    async getProducts(): Promise<Product[]> {
+        return this.request<Product[]>('/products', {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+        })
+    }
+
+    async createProduct(data: ProductCreationRequest): Promise<ProductCreationResponse> {
+        return this.request<ProductCreationResponse>('/products', {
             method: 'POST',
             body: JSON.stringify(data),
         })
