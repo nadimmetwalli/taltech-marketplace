@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import ee.taltech.iti0302.dto.UserRegistrationRequest;
 import ee.taltech.iti0302.dto.UserRegistrationResponse;
 import ee.taltech.iti0302.entity.User;
-import ee.taltech.iti0302.mapper.UserMapper;
 import ee.taltech.iti0302.service.UserService;
 import ee.taltech.iti0302.dto.LoginRequest;
 import ee.taltech.iti0302.dto.LoginResponse;
@@ -21,30 +20,19 @@ import ee.taltech.iti0302.dto.LoginResponse;
 @RequestMapping("/api/users")
 @CrossOrigin(origins = "http://localhost:3000")
 public class UserController {
-
+    
     @Autowired
     private UserService userService;
-
-    @Autowired
-    private UserMapper userMapper;
-
+    
     @PostMapping("/register")
     public ResponseEntity<UserRegistrationResponse> registerUser(@RequestBody UserRegistrationRequest request) {
         try {
-            // Register the user
-            User user = userService.registerUser(
-                    request.getFirstName(),
-                    request.getLastName(),
-                    request.getEmail(),
-                    request.getPassword()
-            );
-
-            // Convert to response DTO
-            UserRegistrationResponse response = userMapper.toResponse(user);
-
+            // Use the new DTO-based service method with MapStruct mapping
+            UserRegistrationResponse response = userService.registerUser(request);
+            
             // Return 201 Created with user data
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
-
+            
         } catch (IllegalArgumentException e) {
             // Return 400 Bad Request for validation errors
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
@@ -59,10 +47,10 @@ public class UserController {
 
             //Create user profile for response
             LoginResponse.UserProfile userProfile = new LoginResponse.UserProfile(
-                    user.getId(),
-                    user.getFirstName(),
-                    user.getLastName(),
-                    user.getEmail()
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail()
             );
 
             //Create success response
@@ -77,4 +65,3 @@ public class UserController {
     }
 
 }
-

@@ -19,7 +19,7 @@ public interface UserMapper {
     /**
      * Convert UserRegistrationRequest DTO to User entity.
      * Password mapping is excluded as it needs special handling (encoding).
-     *
+     * 
      * @param request the registration request DTO
      * @return User entity with mapped fields
      */
@@ -31,7 +31,7 @@ public interface UserMapper {
     /**
      * Convert User entity to UserRegistrationResponse DTO.
      * Password is automatically excluded as it doesn't exist in the response DTO.
-     *
+     * 
      * @param user the User entity
      * @return UserRegistrationResponse DTO
      */
@@ -39,7 +39,7 @@ public interface UserMapper {
 
     /**
      * Convert User entity to basic user response (can be extended for other DTOs).
-     *
+     * 
      * @param user the User entity
      * @return UserRegistrationResponse DTO
      */
