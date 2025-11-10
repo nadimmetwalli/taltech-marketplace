@@ -72,6 +72,16 @@ class ApiService {
         return r.json()
   }
 
+    async createQuickOrder(productId: number) {
+    const res = await fetch(`${API_BASE_URL}/products/${productId}/orders`, { method: 'POST' });
+    if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Order failed: ${res.status} ${text}`);
+    }
+    return res.json();
+    }
+
+
       async createOrder(body: { productId: number; quantity: number; customerName: string }) {
         const r = await fetch(`${API_BASE_URL}/orders`, {
         method: 'POST',

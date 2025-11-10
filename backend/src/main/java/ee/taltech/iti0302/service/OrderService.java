@@ -6,12 +6,13 @@ import ee.taltech.iti0302.entity.Order;
 import ee.taltech.iti0302.mapper.OrderMapper;
 import ee.taltech.iti0302.repository.OrderRepository;
 import ee.taltech.iti0302.repository.ProductRepository;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.server.ResponseStatusException;
-import static org.springframework.http.HttpStatus.NOT_FOUND;
+
 import java.util.List;
+
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
 public class OrderService {
@@ -26,16 +27,27 @@ public class OrderService {
         this.orderMapper = orderMapper;
     }
 
+    // --- QUICK ORDER (lih nupp producti all et lebo vajutada oleks) ---
+    @Transactional
+    public OrderResponse createQuick(Long productId) {
+        return createInternal(productId, 1, "Ostleja");
+    }
+
+    // --- tavaline create DTO-ga ---
     @Transactional
     public OrderResponse create(OrderCreateRequest req) {
-        var product = productRepository.findById(req.getProductId())
-            .orElseThrow(() -> new ResponseStatusException(NOT_FOUND,
-                    "Product not found: " + req.getProductId()));
+        return createInternal(req.getProductId(), req.getQuantity(), req.getCustomerName());
+    }
+
+    // --- Ühine sisemine loogika ---
+    private OrderResponse createInternal(Long productId, Integer quantity, String customerName) {
+        var product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Product not found: " + productId));
 
         var order = Order.builder()
                 .product(product)
-                .quantity(req.getQuantity())
-                .customerName(req.getCustomerName())
+                .quantity(quantity)
+                .customerName(customerName)
                 .build();
 
         return orderMapper.toResponse(orderRepository.save(order));
@@ -43,19 +55,26 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public List<OrderResponse> list() {
-        return orderRepository.findAll()
-                .stream().map(orderMapper::toResponse).toList();
+        return orderRepository.findAll().stream()
+                .map(orderMapper::toResponse)
+                .toList();
     }
 
+    @Transactional
     public void delete(Long id) {
         orderRepository.deleteById(id);
     }
 
     @Transactional(readOnly = true)
+    public long countByProduct(Long productId) {
+        return orderRepository.countByProduct_Id(productId);
+    }
+
+    @Transactional(readOnly = true)
     public OrderResponse get(Long id) {
         return orderRepository.findById(id)
-            .map(orderMapper::toResponse)
-            .orElseThrow(() -> new ResponseStatusException(NOT_FOUND,
-                    "Order not found: " + id));
+                .map(orderMapper::toResponse)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Order not found: " + id));
     }
+
 }

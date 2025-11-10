@@ -15,4 +15,5 @@ public class ProductCreationResponse {
     private String description;
     private BigDecimal price; // Exact decimal representation
     private LocalDateTime createdAt;
+    private long ordersCount;
 }

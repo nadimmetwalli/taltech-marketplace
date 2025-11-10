@@ -15,4 +15,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @EntityGraph(attributePaths = "product")
     List<Order> findAll();
+
+    long countByProduct_Id(Long productId);
 }
