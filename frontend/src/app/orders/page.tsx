@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { apiService } from '@/lib/api'
 import type { OrderResponse } from '@/types/order'
-import { PinkHover } from '@/components/ui/PinkHover'
+import { PinkHover } from '@/components/ui/Pinkhover'
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderResponse[]>([])
