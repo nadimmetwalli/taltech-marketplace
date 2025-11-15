@@ -1,13 +1,16 @@
 package ee.taltech.iti0302.controller;
 
+import ee.taltech.iti0302.dto.OrderResponse;
 import ee.taltech.iti0302.dto.ProductCreationRequest;
 import ee.taltech.iti0302.dto.ProductCreationResponse;
+import ee.taltech.iti0302.entity.Order;
+import ee.taltech.iti0302.service.OrderService;
 import ee.taltech.iti0302.service.ProductService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -15,8 +18,25 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:3000")
 public class ProductController {
 
-    @Autowired
     private ProductService productService;
+    private final OrderService orderService;
+
+    public ProductController(ProductService productService, OrderService orderService) {
+        this.productService = productService;
+        this.orderService = orderService;
+    }
+
+    @GetMapping("/{id}/orders-count")
+    public long ordersCount(@PathVariable Long id) {
+    return orderService.countByProduct(id);
+    }
+
+
+    @PostMapping("/{productId}/orders")
+    public ResponseEntity<OrderResponse> quickOrder(@PathVariable Long productId) {
+        var resp = orderService.createQuick(productId);
+        return ResponseEntity.created(URI.create("/orders/" + resp.getId())).body(resp);
+    }
 
     /**
      * Create a new product using DTO-based mapping.
