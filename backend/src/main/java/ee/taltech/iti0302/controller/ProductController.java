@@ -1,8 +1,6 @@
 package ee.taltech.iti0302.controller;
 
-import ee.taltech.iti0302.dto.OrderResponse;
-import ee.taltech.iti0302.dto.ProductCreationRequest;
-import ee.taltech.iti0302.dto.ProductCreationResponse;
+import ee.taltech.iti0302.dto.*;
 import ee.taltech.iti0302.entity.Order;
 import ee.taltech.iti0302.service.OrderService;
 import ee.taltech.iti0302.service.ProductService;
@@ -38,9 +36,7 @@ public class ProductController {
         return ResponseEntity.created(URI.create("/orders/" + resp.getId())).body(resp);
     }
 
-    /**
-     * Create a new product using DTO-based mapping.
-     */
+    /** Create a new product using DTO-based mapping. */
     @PostMapping
     public ResponseEntity<ProductCreationResponse> createProduct(@RequestBody ProductCreationRequest request) {
         try {
@@ -52,12 +48,46 @@ public class ProductController {
         }
     }
 
-    /**
-     * Get all products as response DTOs.
-     */
+    /** Get all products as response DTOs. */
     @GetMapping
     public ResponseEntity<List<ProductCreationResponse>> getAllProducts() {
         List<ProductCreationResponse> response = productService.getAllProducts();
         return ResponseEntity.ok(response);
+    }
+
+    /** Delete a product by its ID. */
+    @DeleteMapping("/{productId}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long productId) {
+        try {
+            productService.deleteProduct(productId);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+
+    /** Get a single product by its ID. */
+    @GetMapping("/{productId}")
+    public ResponseEntity<ProductCreationResponse> getProductById(@PathVariable Long productId) {
+        try {
+            ProductCreationResponse response = productService.getProductById(productId);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+
+    /** Update an existing product by its ID. */
+    @PutMapping("/{productId}")
+    public ResponseEntity<ProductUpdateResponse> updateProduct(
+            @PathVariable Long productId,
+            @RequestBody ProductUpdateRequest request) {
+
+        try {
+            ProductUpdateResponse response = productService.updateProduct(productId, request);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
     }
 }

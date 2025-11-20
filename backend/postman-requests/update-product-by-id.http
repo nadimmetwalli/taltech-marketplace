@@ -1,0 +1,8 @@
+PUT http://localhost:8081/api/products/2
+Content-Type: application/json
+
+{
+  "name": "Madrats",
+  "description": "See on pehme",
+  "price": 40.00
+}
