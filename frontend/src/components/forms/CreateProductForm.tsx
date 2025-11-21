@@ -80,7 +80,7 @@ export default function CreateProductForm() {
           onChange={handleChange}
           placeholder="Description"
           disabled={isLoading}
-          className="h-24 w-full" // twice as tall
+          className="h-24 w-full"
         />
         <Input
           name="price"

@@ -2,6 +2,8 @@ package ee.taltech.iti0302.service;
 
 import ee.taltech.iti0302.dto.ProductCreationRequest;
 import ee.taltech.iti0302.dto.ProductCreationResponse;
+import ee.taltech.iti0302.dto.ProductUpdateRequest;
+import ee.taltech.iti0302.dto.ProductUpdateResponse;
 import ee.taltech.iti0302.entity.Product;
 import ee.taltech.iti0302.mapper.ProductMapper;
 import ee.taltech.iti0302.repository.OrderRepository;
@@ -40,7 +42,6 @@ public class ProductService {
         Product product = productMapper.toEntity(request);
         Product saved = productRepository.save(product);
 
-        // MapStruct ignores ordersCount; fill it here
         ProductCreationResponse dto = productMapper.toResponse(saved);
         dto.setOrdersCount(orderRepository.countByProduct_Id(saved.getId()));
         return dto;
@@ -56,5 +57,44 @@ public class ProductService {
                 return dto;
             })
             .toList();
+    }
+
+    /** Delete a product by its ID. */
+    @Transactional
+    public void deleteProduct(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found with id " + productId));
+
+        productRepository.delete(product);
+    }
+
+    /** Get product by its ID. */
+    public ProductCreationResponse getProductById(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found with id " + productId));
+
+        return productMapper.toResponse(product);
+    }
+
+    @Transactional
+    public ProductUpdateResponse updateProduct(Long productId, ProductUpdateRequest request) {
+
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found with id " + productId));
+
+        product.setName(request.getName());
+        product.setDescription(request.getDescription());
+        product.setPrice(request.getPrice());
+
+        productRepository.save(product);
+
+        return new ProductUpdateResponse(
+                product.getId(),
+                product.getName(),
+                product.getDescription(),
+                product.getPrice(),
+                product.getCreatedAt(),
+                0
+        );
     }
 }
