@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { apiService } from '@/lib/api'
 import { Product } from '@/types/product'
-import { PinkHover } from "@/components/ui/Pinkhover"
+import { PinkHover } from "@/components/ui/PinkHover"
 
 export default function ProductList() {
   const [products, setProducts] = useState<Product[]>([])
