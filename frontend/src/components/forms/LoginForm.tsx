@@ -68,6 +68,7 @@ export default function LoginForm() {
             }, 1000)
             
         } catch (error) {
+            console.error('Login failed', error)
             setErrors({ general: 'Login failed. Please check your credentials and try again.' })
         } finally {
             setIsLoading(false)

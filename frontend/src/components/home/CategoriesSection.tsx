@@ -21,7 +21,7 @@ const CategoriesSection = () => {
             Popular Categories
           </h3>
           <p className="text-lg text-gray-600">
-            Find exactly what you're looking for
+            Find exactly what you&apos;re looking for
           </p>
         </div>
 
