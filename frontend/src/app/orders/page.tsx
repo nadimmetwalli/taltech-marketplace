@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { apiService } from '@/lib/api'
 import type { OrderResponse } from '@/types/order'
-import { PinkHover } from '@/components/ui/Pinkhover'
+import { PinkHover } from '@/components/ui/PinkHover'
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderResponse[]>([])
@@ -16,8 +16,9 @@ export default function OrdersPage() {
       const data = await apiService.getOrders()
       setOrders(data)
       if (!data.length) setMsg({ type: 'ok', text: 'No orders yet.' })
-    } catch (e: any) {
-      setMsg({ type: 'err', text: e.message ?? 'Failed to load orders' })
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Failed to load orders'
+      setMsg({ type: 'err', text: message })
     } finally { setLoading(false) }
   }
 
@@ -30,8 +31,9 @@ export default function OrdersPage() {
       await apiService.deleteOrder(id)
       setOrders(o => o.filter(x => x.id !== id))
       setMsg({ type: 'ok', text: `Order #${id} deleted.` })
-    } catch (e: any) {
-      setMsg({ type: 'err', text: e.message ?? 'Delete failed' })
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Delete failed'
+      setMsg({ type: 'err', text: message })
     } finally { setLoading(false) }
   }
 

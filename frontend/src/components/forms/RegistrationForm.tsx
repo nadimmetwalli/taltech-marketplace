@@ -79,6 +79,7 @@ export default function RegistrationForm() {
                 router.push('/login?registered=true')
             }, 2000)
         } catch (error) {
+            console.error('Registration failed', error)
             setErrors({general: 'Registration failed. Please check your details and try again.'})
         } finally {
             setIsLoading(false)

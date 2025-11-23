@@ -10,7 +10,7 @@ export default function ProductList() {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [msg, setMsg] = useState<string>('')
+  // Removed unused msg state (was triggering lint warning)
 
   const router = useRouter()
 
@@ -26,7 +26,6 @@ export default function ProductList() {
 
   return (
     <div className="p-4">
-      {msg && <p className="mb-4 text-sm text-gray-600 text-center">{msg}</p>}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {products.map(p => (
           <PinkHover key={p.id}>

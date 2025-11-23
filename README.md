@@ -344,7 +344,50 @@ npm install
 
 ### DevOps
 - **Docker & Docker Compose** for containerization
-- **GitLab CI/CD** for continuous integration
+- **GitHub Actions CI/CD** (workflows in `.github/workflows/`) for build/test and container image publishing to GHCR
+
+## CI/CD Overview
+Two GitHub Actions workflows are included:
+
+1. **Backend CI** (`backend-ci.yml`)
+	 - Triggers on pushes/pull requests touching `backend/**`
+	 - Steps: checkout, JDK 21 setup, Gradle build & tests, artifact upload, Docker image build & push to `ghcr.io/<owner>/taltech-marketplace-backend:latest` on `main`.
+2. **Frontend CI** (`frontend-ci.yml`)
+	 - Triggers on pushes/pull requests touching `frontend/**`
+	 - Steps: checkout, Node setup, install deps, lint, Next.js build, artifact upload, Docker image build & push to `ghcr.io/<owner>/taltech-marketplace-frontend:latest` on `main`.
+
+### Required GitHub Secrets (if pushing to external registry like Docker Hub)
+Add under repository Settings → Secrets and variables → Actions:
+
+- `DOCKER_USERNAME` – your Docker Hub username
+- `DOCKER_PASSWORD` – your Docker Hub access token/password
+
+Current workflows use GitHub Container Registry (GHCR) with built-in `GITHUB_TOKEN`. To switch to Docker Hub replace the login/build steps:
+
+```yaml
+- name: Login to Docker Hub
+	uses: docker/login-action@v3
+	with:
+		username: ${{ secrets.DOCKER_USERNAME }}
+		password: ${{ secrets.DOCKER_PASSWORD }}
+
+- name: Build image
+	run: docker build -t ${{ secrets.DOCKER_USERNAME }}/taltech-marketplace-backend:latest backend
+
+- name: Push image
+	run: docker push ${{ secrets.DOCKER_USERNAME }}/taltech-marketplace-backend:latest
+```
+
+Repeat similarly in frontend workflow.
+
+## Running Containers from GHCR
+```bash
+docker pull ghcr.io/<owner>/taltech-marketplace-backend:latest
+docker run -p 8081:8081 ghcr.io/<owner>/taltech-marketplace-backend:latest
+
+docker pull ghcr.io/<owner>/taltech-marketplace-frontend:latest
+docker run -p 3000:3000 ghcr.io/<owner>/taltech-marketplace-frontend:latest
+```
 
 ---
 
