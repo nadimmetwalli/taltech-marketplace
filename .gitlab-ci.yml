@@ -49,6 +49,7 @@ backend_build:
   image: $CI_GRADLE_IMAGE
   before_script:
     - cd backend
+    - chmod +x gradlew
   script:
     - ./gradlew clean build -x test --no-daemon
   artifacts:
@@ -64,6 +65,7 @@ backend_test:
   image: $CI_GRADLE_IMAGE
   before_script:
     - cd backend
+    - chmod +x gradlew
   script:
     - ./gradlew test --no-daemon
   only:
