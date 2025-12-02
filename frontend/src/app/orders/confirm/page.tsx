@@ -5,6 +5,9 @@ import type { ProductCreationResponse } from '@/types/product'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { apiService } from '@/lib/api'
 
+// Ensure this page is rendered dynamically (useSearchParams is client-only and requires CSR bailout handling)
+export const dynamic = 'force-dynamic'
+
 export default function OrderConfirmPage() {
   const search = useSearchParams()
   const router = useRouter()
