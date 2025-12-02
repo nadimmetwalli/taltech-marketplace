@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import type { ProductCreationResponse } from '@/types/product'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { apiService } from '@/lib/api'
 
@@ -11,7 +12,7 @@ export default function OrderConfirmPage() {
   const initialQty = Number(search.get('quantity') ?? 1)
   const orderId = search.get('orderId')
 
-  const [product, setProduct] = useState<any | null>(null)
+  const [product, setProduct] = useState<ProductCreationResponse | null>(null)
   const [qty, setQty] = useState<number>(initialQty)
   const [size, setSize] = useState<string>('Default')
   // shipping carriers: 'dpd' = DPD SmartPOST, 'omniva' = Omniva
@@ -35,7 +36,8 @@ export default function OrderConfirmPage() {
 
   const unitPrice = useMemo(() => {
     if (!product) return 0
-    return Number(product.price ?? product.lineTotal ?? 0)
+    // prefer product.price, fallback to 0 if missing
+    return Number(product.price ?? 0)
   }, [product])
 
   const subtotal = useMemo(() => unitPrice * qty, [unitPrice, qty])
