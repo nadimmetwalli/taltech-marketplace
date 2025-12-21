@@ -1,49 +1,49 @@
-import { forwardRef } from 'react'
+import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'outline'
-    size?: 'sm' | 'md' | 'lg'
-    isLoading?: boolean
+import { cn } from "@/lib/utils";
+
+const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98]",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:scale-[0.98]",
+        outline: "border border-input bg-background hover:bg-secondary hover:text-secondary-foreground active:scale-[0.98]",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 active:scale-[0.98]",
+        ghost: "hover:bg-secondary hover:text-secondary-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
+        cherry: "bg-cherry text-accent-foreground hover:bg-cherry-hover active:scale-[0.98] shadow-soft",
+        "cherry-outline": "border-2 border-cherry text-cherry hover:bg-cherry-light active:scale-[0.98]",
+      },
+      size: {
+        default: "h-10 px-5 py-2",
+        sm: "h-9 rounded-xl px-4",
+        lg: "h-12 rounded-2xl px-8 text-base",
+        icon: "h-10 w-10",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+);
+
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean;
 }
 
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-    ({ className, variant = 'primary', size = 'md', isLoading, children, disabled, ...props }, ref) => {
-        const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
-        
-        const variants = {
-            primary: "bg-gradient-to-r from-pink-500 to-pink-600 text-white hover:from-pink-600 hover:to-pink-700 focus:ring-pink-500",
-            secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-500",
-            outline: "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-pink-500"
-        }
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button";
+    return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />;
+  },
+);
+Button.displayName = "Button";
 
-        const sizes = {
-            sm: "px-3 py-1.5 text-sm",
-            md: "px-4 py-2 text-base",
-            lg: "px-5 py-3 text-lg"
-        }
-
-        const variantStyles = variants[variant]
-        const sizeStyles = sizes[size]
-
-        return (
-            <button
-                ref={ref}
-                className={`${baseStyles} ${variantStyles} ${sizeStyles} ${className}`}
-                disabled={isLoading || disabled}
-                {...props}
-            >
-                {isLoading && (
-                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                )}
-                {children}
-            </button>
-        )
-    }
-)
-
-Button.displayName = 'Button'
-
-export default Button;
+export { Button, buttonVariants };

@@ -1,45 +1,160 @@
 @import "tailwindcss";
+@plugin "tailwindcss-animate";
 
+/* Define Dark Mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* --- 1. DEFINE VARIABLES --- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: 0 0% 99%;
+  --foreground: 0 0% 12%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 12%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 12%;
+
+  --primary: 0 0% 12%;
+  --primary-foreground: 0 0% 98%;
+
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 12%;
+
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 45%;
+
+  --accent: 0 100% 25%;
+  --accent-foreground: 0 0% 98%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 0 0% 90%;
+  --input: 0 0% 90%;
+  --ring: 0 100% 25%;
+
+  --radius: 1rem;
+
+  /* Custom TalTech Colors */
+  --cherry: 0 100% 25%;
+  --cherry-light: 0 100% 95%;
+  --cherry-hover: 0 100% 20%;
+  
+  --surface-elevated: 0 0% 100%;
+  --surface-subtle: 0 0% 97%;
 }
 
+.dark {
+  --background: 0 0% 8%;
+  --foreground: 0 0% 98%;
+
+  --card: 0 0% 12%;
+  --card-foreground: 0 0% 98%;
+
+  --popover: 0 0% 12%;
+  --popover-foreground: 0 0% 98%;
+
+  --primary: 0 0% 98%;
+  --primary-foreground: 0 0% 12%;
+
+  --secondary: 0 0% 16%;
+  --secondary-foreground: 0 0% 98%;
+
+  --muted: 0 0% 18%;
+  --muted-foreground: 0 0% 60%;
+
+  --accent: 0 100% 40%;
+  --accent-foreground: 0 0% 98%;
+
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 0 0% 20%;
+  --input: 0 0% 20%;
+  --ring: 0 100% 40%;
+  
+  --cherry: 0 100% 40%;
+  --cherry-light: 0 100% 15%;
+  --cherry-hover: 0 100% 45%;
+  
+  --surface-elevated: 0 0% 14%;
+  --surface-subtle: 0 0% 10%;
+}
+
+/* --- 2. CONFIGURE TAILWIND --- */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* Map Colors (Wrapping raw numbers in hsl()) */
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  /* Custom Tokens */
+  --color-cherry: hsl(var(--cherry));
+  --color-cherry-light: hsl(var(--cherry-light));
+  --color-cherry-hover: hsl(var(--cherry-hover));
+
+  /* Border Radius */
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  /* Fonts (Linked to layout.tsx) */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-poppins: var(--font-poppins);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #ffffff;
-    --foreground: #171717;
+/* --- 3. BASE STYLES --- */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans), system-ui, sans-serif;
+  }
+
+  /* Apply Poppins to Headings */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-poppins), sans-serif;
   }
 }
 
-body {
-  background: #ffffff;
-  color: var(--foreground);
-  font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
+/* --- 4. UTILITIES --- */
+@utility text-balance {
+  text-wrap: balance;
 }
 
-/* Infinite scroll animation for product slideshow */
-@keyframes scroll {
-  0% {
-    transform: translateX(0);
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-scroll {
-  animation: scroll 30s linear infinite;
-}
-
-.animate-scroll:hover {
-  animation-play-state: paused;
 }

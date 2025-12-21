@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Input from '@/components/ui/Input'
-import Button from '@/components/ui/Button'
+import {Input} from '@/components/ui/Input'
+import { Button } from '@/components/ui/Button'
 import { apiService } from '@/lib/api'
 import { LoginRequest, FormErrors } from '@/types/auth'
 import Link from 'next/link'

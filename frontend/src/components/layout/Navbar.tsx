@@ -1,33 +1,78 @@
-import React from 'react';
-import Image from 'next/image';
-import taltechLogo from '../../app/assets/TalTech-Logo.png';
+import { Search, Plus, User, Store, LogIn } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import taltechLogo from '@/assets/taltech-logo.png'
 
 const Navbar = () => {
   return (
-    <nav className="flex items-center justify-between bg-white w-full px-8 py-4 shadow">
-      {/* Left: Logo + Marketplace */}
-      <div className="flex items-center">
-        <Image 
-          src={taltechLogo}
-          width={40}
-          height={40}
-          alt="TalTech Logo"
-        />
-        <h2 className="ml-2 font-bold text-2xl">Marketplace</h2>
-      </div>
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <div className="container flex h-16 items-center justify-between gap-7">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2 px-10 font-poppins font-bold text-xl">
+          <span className="text-cherry">TalTech</span>
+          <span className="text-cherry">Marketplace</span>
+        </Link>
 
-      {/* Center: Search bar with icon */}
-      <div className="flex items-center bg-white rounded border px-4 py-2 w-[400px]">
-        {/* Search icon SVG */}
-        <svg className="w-5 h-5 text-gray-400 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"></path></svg>
-        <input type="text" className="outline-none w-full" placeholder="Search products..." />
-      </div>
+        {/* Search Bar */}
+        <div className="hidden md:flex flex-1 max-w-md mx-4">
+          <div className="relative w-full">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>
+            <Input
+              placeholder="Search for items..." 
+              className="pl-10 h-10 bg-secondary border-0"
+            />
+          </div>
+        </div>
 
-      {/* Right: Sign In button */}
-      <div>
-        <button className="bg-pink-500 hover:bg-pink-600 text-white font-semibold px-6 py-2 rounded">Sign In</button>
+        {/* Actions */}
+        <div className="flex items-center gap-3">
+          <Link href="/sell">
+            <Button variant="cherry" size="sm" className='gap-2'>
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">Sell Item</span>
+            </Button>
+          </Link>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="relative h-9 w-9 rounded-full bg-secondary flex items-center justify-center hover:bg-muted transition-colors">
+                <User className="h-4 w-4 text-foreground"/>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem asChild>
+                <Link href="/login" className="flex items-center gap-2 cursor-pointer">
+                  <LogIn className="h-4 w-4"/>
+                  Sign In
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/my-store" className="flex items-center gap-2 cursor-pointer">
+                  <Store className="h-4 w-4"/>
+                  My Store
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/account" className="flex items-center gap-2 cursor-pointer">
+                  <User className="h-4 w-4" />
+                  Account
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
-    </nav>
+    </header>
   )
 }
 
