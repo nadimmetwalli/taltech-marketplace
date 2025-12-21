@@ -9,8 +9,8 @@ export default function Home() {
     <>
       <Navbar />
       <HeroSection />
-      <FeaturesSection />
       <CategoriesSection />
+      <FeaturesSection />
       <CTASection />
     </>
   );

@@ -38,7 +38,7 @@ const Navbar = () => {
           <Link href="/sell">
             <Button variant="cherry" size="sm" className='gap-2'>
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Sell Item</span>
+              <span className="hidden sm:inline">Müü Midagi</span>
             </Button>
           </Link>
 
@@ -52,20 +52,20 @@ const Navbar = () => {
               <DropdownMenuItem asChild>
                 <Link href="/login" className="flex items-center gap-2 cursor-pointer">
                   <LogIn className="h-4 w-4"/>
-                  Sign In
+                  Logi sisse
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/my-store" className="flex items-center gap-2 cursor-pointer">
                   <Store className="h-4 w-4"/>
-                  My Store
+                  Mu pood
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href="/account" className="flex items-center gap-2 cursor-pointer">
                   <User className="h-4 w-4" />
-                  Account
+                  Mu konto
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuContent>

@@ -1,46 +1,40 @@
 import React from 'react';
+import { BookOpen, Sofa, Laptop, Wrench, Bike, Shirt, Utensils, MoreHorizontal, Volleyball, Watch } from "lucide-react";
 
 const CategoriesSection = () => {
-  const categories = [
-    { name: "Electronics", icon: "💻" },
-    { name: "Books", icon: "📚" },
-    { name: "Furniture", icon: "🪑" },
-    { name: "Clothing", icon: "👕" },
-    { name: "Services", icon: "🔧" },
-    { name: "Sports & Recreation", icon: "⚽" },
-    { name: "Transportation", icon: "🚗" },
-    { name: "Other", icon: "📦" }
-  ];
+
+const categories = [
+  { name: "Tehnika", icon: Laptop, color: "bg-purple-100 text-purple-600" },
+  { name: "Riided", icon: Shirt, color: "bg-pink-100 text-pink-600" },
+  { name: "Aksessuaarid", icon: Watch, color: "bg-green-100 text-green-600" },
+  { name: "Sport & Vaba aeg", icon: Volleyball, color: "bg-orange-100 text-orange-600" },
+  { name: "Transport", icon: Bike, color: "bg-red-100 text-red-600" },
+  { name: "Konspektid", icon: BookOpen, color: "bg-blue-100 text-blue-600" },
+  { name: "Mööbel", icon: Sofa, color: "bg-amber-100 text-amber-600" },
+  { name: "Muu", icon: MoreHorizontal, color: "bg-gray-100 text-gray-600" },
+];
 
   return (
-    <section className="py-20 px-4 bg-gray-50">
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center mb-12">
-          <h3 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            Popular Categories
-          </h3>
-          <p className="text-lg text-gray-600">
-            Find exactly what you&apos;re looking for
-          </p>
-        </div>
+    <section className="py-8 md:py-12">
+      <div className="container mx-auto">
+        <h2 className="font-poppins text-xl font-semibold text-foreground mb-6">
+          Sirvi kategooriaid
+        </h2>
 
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {categories.map((category, index) => (
-            <button
-              key={index}
-              className="bg-white border-2 border-gray-200 rounded-2xl p-8 hover:border-pink-500 hover:-translate-y-2 hover:shadow-lg transition-all duration-300 text-center group"
+        {/* Horizontal scroll on mobile, grid on desktop */}
+        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide md:grid md:grid-cols-4 lg:grid-cols-8 md:overflow-visible md:pb-0">
+          {categories.map((category) => (
+            <button 
+              key={category.name} 
+              className="flex flex-col items-center gap-3 min-w-[80px] group"
             >
-              {/* Icon */}
-              <div className="text-5xl mb-4 group-hover:scale-110 transition-transform duration-300">
-                {category.icon}
+              <div className={`w-16 h-16 rounded-full ${category.color} flex items-center justify-center transition-transform group-hover:scale-110`}>
+                <category.icon className="w-6 h-6" />
               </div>
 
-              {/* Category Name */}
-              <h4 className="text-xl font-bold text-gray-900 group-hover:text-pink-600 transition-colors duration-300">
+              <span className="text-sm font-medium text-foreground whitespace-nowrap">
                 {category.name}
-              </h4>
+              </span>
             </button>
           ))}
         </div>
