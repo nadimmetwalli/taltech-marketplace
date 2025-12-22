@@ -3,6 +3,7 @@ import HeroSection from "@/components/home/HeroSection";
 import FeaturesSection from "@/components/home/FeaturesSection";
 import CategoriesSection from "@/components/home/CategoriesSection";
 import TrustBar from "@/components/home/TrustBar";
+import Footer from "@/components/home/Footer";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
       <CategoriesSection />
       <FeaturesSection />
       <TrustBar />
+      <Footer />
     </>
   );
 }
