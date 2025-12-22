@@ -2,7 +2,7 @@ import Navbar from "../components/layout/Navbar";
 import HeroSection from "@/components/home/HeroSection";
 import FeaturesSection from "@/components/home/FeaturesSection";
 import CategoriesSection from "@/components/home/CategoriesSection";
-import CTASection from "@/components/home/CTASection";
+import TrustBar from "@/components/home/TrustBar";
 
 export default function Home() {
   return (
@@ -11,7 +11,7 @@ export default function Home() {
       <HeroSection />
       <CategoriesSection />
       <FeaturesSection />
-      <CTASection />
+      <TrustBar />
     </>
   );
 }

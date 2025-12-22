@@ -117,6 +117,7 @@
   --color-cherry: hsl(var(--cherry));
   --color-cherry-light: hsl(var(--cherry-light));
   --color-cherry-hover: hsl(var(--cherry-hover));
+  --color-surface-subtle: hsl(var(--surface-subtle));
 
   /* Border Radius */
   --radius-lg: var(--radius);
