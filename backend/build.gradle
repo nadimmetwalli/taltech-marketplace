@@ -51,3 +51,8 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+// Disable plain jar to avoid duplicate JAR files
+jar {
+    enabled = false
+}
