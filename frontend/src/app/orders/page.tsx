@@ -6,154 +6,189 @@ import { apiService } from '@/lib/api'
 import type { OrderResponse } from '@/types/order'
 import { PinkHover } from '@/components/ui/PinkHover'
 
-export default function OrdersPage() {
-  const [orders, setOrders] = useState<OrderResponse[]>([])
+export default function LikedItemsPage() {
+  const [likedItems, setLikedItems] = useState<OrderResponse[]>([])
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
-  const [quantities, setQuantities] = useState<Record<number, number>>({})
+  const router = useRouter()
 
-  async function loadOrders() {
+  async function loadLikedItems() {
     setLoading(true); setMsg(null)
     try {
       const data = await apiService.getOrders()
-      setOrders(data)
-      // initialize local quantities for re-ordering
-      const q: Record<number, number> = {}
-      data.forEach((o: OrderResponse) => { q[o.id] = o.quantity ?? 1 })
-      setQuantities(q)
-      if (!data.length) setMsg({ type: 'ok', text: 'No orders yet.' })
+      setLikedItems(data)
+      if (!data.length) setMsg({ type: 'ok', text: 'Sul pole veel meeldivaid tooteid.' })
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Failed to load orders'
+      const message = e instanceof Error ? e.message : 'Meeldivate toodete laadimine ebaõnnestus'
       setMsg({ type: 'err', text: message })
     } finally { setLoading(false) }
   }
 
-  useEffect(() => { loadOrders() }, [])
+  useEffect(() => { loadLikedItems() }, [])
 
-  async function deleteOrder(id: number) {
-    if (!confirm(`Delete order #${id}?`)) return
+  async function removeFromLiked(id: number) {
+    if (!confirm(`Eemalda toode lemmikutest?`)) return
     setLoading(true); setMsg(null)
     try {
       await apiService.deleteOrder(id)
-      setOrders(o => o.filter(x => x.id !== id))
-      setQuantities(q => { const nq = { ...q }; delete nq[id]; return nq })
-      setMsg({ type: 'ok', text: `Order #${id} deleted.` })
+      setLikedItems(items => items.filter(x => x.id !== id))
+      setMsg({ type: 'ok', text: 'Toode eemaldatud lemmikutest.' })
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Delete failed'
+      const message = e instanceof Error ? e.message : 'Eemaldamine ebaõnnestus'
       setMsg({ type: 'err', text: message })
     } finally { setLoading(false) }
   }
 
-  function changeQuantity(orderId: number, delta: number) {
-    setQuantities(q => {
-      const cur = q[orderId] ?? 1
-      const next = Math.max(1, cur + delta)
-      return { ...q, [orderId]: next }
-    })
+  function viewProduct(productId: number) {
+    router.push(`/products/${productId}`)
   }
 
-  const router = useRouter()
+  function buyNow(item: OrderResponse) {
+    router.push(`/orders/confirm?productId=${item.productId}&quantity=1`)
+  }
 
-  function buyAgain(orderId: number) {
-    const order = orders.find(o => o.id === orderId)
-    if (!order) return
-    const qty = quantities[orderId] ?? order.quantity ?? 1
-    const url = `/orders/confirm?productId=${order.productId}&quantity=${qty}&orderId=${order.id}`
-    router.push(url)
+  function contactSeller(item: OrderResponse) {
+    // TODO: Implement messaging - for now just show alert
+    alert(`Kirjuta müüjale toote "${item.productName}" kohta`)
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-rose-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-xl">
-        <div className="bg-white/90 backdrop-blur rounded-2xl shadow-xl border border-rose-100">
-          <div className="flex flex-col items-center gap-2 pt-10">
-            <div className="h-14 w-14 rounded-full bg-gradient-to-tr from-fuchsia-500 to-rose-500 grid place-items-center text-white text-2xl font-bold shadow-md"></div>
-            <h1 className="text-2xl font-semibold text-gray-900">TalTech Marketplace</h1>
-            <p className="text-gray-500 text-sm -mt-1 mb-4">Orders</p>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="sticky top-0 z-10 bg-white border-b border-gray-100">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => router.back()} 
+              className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+            >
+              <svg className="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <h1 className="text-lg font-medium text-gray-900">Meeldivad tooted</h1>
           </div>
-
-          <div className="px-6 pb-8">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm text-gray-600">Orders created from product cards</span>
-              <button onClick={loadOrders} className="rounded-md border border-gray-200 px-3 py-1.5 text-sm hover:bg-gray-50">
-                Refresh
-              </button>
-            </div>
-
-            {msg && (
-              <div className={`mb-4 rounded-lg px-4 py-3 text-sm ${msg.type==='ok'
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
-                {msg.text}
-              </div>
-            )}
-
-            {loading ? (
-              <p className="text-sm text-gray-500">Loading…</p>
-            ) : orders.length === 0 ? (
-              <p className="text-sm text-gray-500">No orders yet.</p>
-            ) : (
-              <ul className="space-y-3">
-                {orders.map(o => (
-                  <PinkHover key={o.id}>
-                    <li className="rounded-2xl border border-gray-100 p-4 flex items-center gap-4 bg-white">
-                      <div className="flex-shrink-0 h-14 w-14 rounded-lg bg-rose-50 grid place-items-center text-rose-600 font-semibold">
-                        {o.productName.charAt(0).toUpperCase()}
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="text-sm font-medium text-gray-900 truncate">{o.productName}</div>
-                          <div className="text-sm text-gray-500">€{(Number(o.lineTotal) / o.quantity).toFixed(2)} ea</div>
-                        </div>
-                        <div className="text-xs text-gray-400 mt-1">Order #{o.id} • {new Date(o.createdAt).toLocaleString()}</div>
-
-                        <div className="mt-3 flex items-center justify-between gap-4">
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => changeQuantity(o.id, -1)}
-                              aria-label="Decrease quantity"
-                              className="h-8 w-8 rounded-md border border-gray-200 bg-white text-gray-700 grid place-items-center hover:bg-gray-50"
-                            >-</button>
-                            <div className="min-w-[40px] text-center text-sm">{quantities[o.id] ?? o.quantity}</div>
-                            <button
-                              onClick={() => changeQuantity(o.id, 1)}
-                              aria-label="Increase quantity"
-                              className="h-8 w-8 rounded-md border border-gray-200 bg-white text-gray-700 grid place-items-center hover:bg-gray-50"
-                            >+</button>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <div className="text-sm font-semibold text-gray-900">€{Number(o.lineTotal).toFixed(2)}</div>
-                            <button
-                              onClick={() => buyAgain(o.id)}
-                              className="ml-2 rounded-md bg-rose-600 text-white px-3 py-1.5 text-sm hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                            >Buy</button>
-                            <button
-                              onClick={() => deleteOrder(o.id)}
-                              title="Delete order"
-                              aria-label={`Delete order ${o.id}`}
-                              className="ml-2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-rose-200 bg-white text-rose-500 shadow-sm hover:bg-rose-50"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
-                                <path fillRule="evenodd" d="M9.75 3A1.75 1.75 0 0 1 11.5 1.25h1A1.75 1.75 0 0 1 14.25 3V4H18a.75.75 0 0 1 0 1.5h-.39l-.71 12.02A2.75 2.75 0 0 1 14.16 20.25H9.84A2.75 2.75 0 0 1 7.1 17.52L6.39 5.5H6A.75.75 0 0 1 6 4h3.75V3Zm1.5 1h1.5V3a.25.25 0 0 0-.25-.25h-1a.25.25 0 0 0-.25.25v1Zm-2.9 1.5 0.68 11.43c.04.64.57 1.14 1.21 1.14h4.32c.64 0 1.17-.5 1.21-1.14L15.75 5.5H8.35Zm2.15 2a.75.75 0 0 1 .75.75v6.5a.75.75 0 0 1-1.5 0v-6.5a.75.75 0 0 1 .75-.75Zm3 0a.75.75 0 0 1 .75.75v6.5a.75.75 0 0 1-1.5 0v-6.5a.75.75 0 0 1 .75-.75Z" clipRule="evenodd" />
-                              </svg>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  </PinkHover>
-                ))}
-              </ul>
-            )}
-          </div>
+          <button 
+            onClick={loadLikedItems} 
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+            title="Värskenda"
+          >
+            <svg className="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
         </div>
+      </header>
 
-        <p className="text-center text-[11px] text-gray-500 mt-4">
-          © {new Date().getFullYear()} TalTech Marketplace. All rights reserved.
-        </p>
-      </div>
+      {/* Main content */}
+      <main className="max-w-6xl mx-auto px-4 py-6">
+        {msg && (
+          <div className={`mb-6 rounded-xl px-4 py-3 text-sm ${msg.type==='ok'
+            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
+            {msg.text}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#e4067e]"></div>
+          </div>
+        ) : likedItems.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
+              <svg className="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+              </svg>
+            </div>
+            <p className="text-gray-500">Sul pole veel meeldivaid tooteid.</p>
+            <button 
+              onClick={() => router.push('/products')}
+              className="mt-4 text-[#e4067e] font-medium hover:underline cursor-pointer"
+            >
+              Sirvi tooteid →
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {likedItems.map(item => (
+              <PinkHover key={item.id}>
+                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col h-full">
+                  {/* Product image/placeholder - clickable */}
+                  <div 
+                    className="relative cursor-pointer"
+                    onClick={() => viewProduct(item.productId)}
+                  >
+                    <div className="w-full aspect-square bg-gray-100 flex items-center justify-center text-4xl text-gray-300 font-medium">
+                      {item.productName.charAt(0).toUpperCase()}
+                    </div>
+                    
+                    {/* Heart button - top right */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        removeFromLiked(item.id)
+                      }}
+                      className="absolute top-2 right-2 p-2 bg-white/90 hover:bg-white rounded-full transition-colors cursor-pointer shadow-sm"
+                      title="Eemalda lemmikutest"
+                    >
+                      <svg className="w-5 h-5 text-[#e4067e]" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {/* Product info */}
+                  <div 
+                    className="p-3 flex-1 cursor-pointer hover:bg-gray-50 transition-colors"
+                    onClick={() => viewProduct(item.productId)}
+                  >
+                    <p className="text-lg font-semibold text-gray-900">
+                      €{(Number(item.lineTotal) / item.quantity).toFixed(2)}
+                    </p>
+                    <h3 className="text-sm text-gray-600 truncate mt-1">
+                      {item.productName}
+                    </h3>
+                  </div>
+
+                  {/* Action buttons */}
+                  <div className="flex border-t border-gray-100">
+                    <button
+                      onClick={() => contactSeller(item)}
+                      className="flex-1 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors border-r border-gray-100 flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                      </svg>
+                      Kirjuta
+                    </button>
+                    <button
+                      onClick={() => buyNow(item)}
+                      className="flex-1 py-2.5 text-xs font-medium text-white bg-[#e4067e] hover:bg-[#c9056e] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                      </svg>
+                      Osta
+                    </button>
+                  </div>
+                </div>
+              </PinkHover>
+            ))}
+          </div>
+        )}
+      </main>
+
+      {/* Floating add product button */}
+      <button
+        onClick={() => router.push('/products/create')}
+        className="fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 px-5 py-3 bg-[#e4067e] hover:bg-[#c9056e] text-white font-medium rounded-full shadow-lg hover:shadow-xl transition-all cursor-pointer z-20"
+      >
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Lisa toode
+      </button>
     </div>
   )
 }

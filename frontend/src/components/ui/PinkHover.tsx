@@ -8,9 +8,9 @@ interface PinkHoverProps {
 export const PinkHover: React.FC<PinkHoverProps> = ({ children, className = "" }) => {
   return (
     <div
-      className={`transition duration-300 rounded-2xl ${className}`}
+      className={`transition duration-200 rounded-2xl ${className}`}
       onMouseEnter={(e) => {
-        e.currentTarget.style.boxShadow = "0 6px 20px rgba(219, 39, 119, 0.7)"; // pink-600 glow
+        e.currentTarget.style.boxShadow = "0 2px 8px rgba(219, 39, 119, 0.12)"; // subtle pink glow
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.boxShadow = "none"
