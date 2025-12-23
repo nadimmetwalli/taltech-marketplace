@@ -3,7 +3,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 # Copy the pre-built JAR (passed from backend_build stage artifacts)
-COPY build/libs/*.jar app.jar
+COPY build/libs/*.jar ./app.jar
 
 EXPOSE 8081
 
