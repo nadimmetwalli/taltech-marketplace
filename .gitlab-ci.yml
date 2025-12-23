@@ -82,11 +82,16 @@ backend_docker_image:
   image:
     name: gcr.io/kaniko-project/executor:v1.23.2-debug
     entrypoint: [""]
+  dependencies:
+    - backend_build
+  before_script:
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(echo -n ${CI_REGISTRY_USER}:${CI_REGISTRY_PASSWORD} | base64)\"}}}" > /kaniko/.docker/config.json
   script:
     - |
       /kaniko/executor \
         --context "${CI_PROJECT_DIR}/backend" \
-        --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile" \
+        --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile.ci" \
         --destination "${CI_REGISTRY_IMAGE}/backend:${CI_COMMIT_SHORT_SHA}" \
         --destination "${CI_REGISTRY_IMAGE}/backend:latest"
   only:
