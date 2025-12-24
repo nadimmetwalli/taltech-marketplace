@@ -159,7 +159,7 @@ const Login = () => {
                 <div className="mt-6 text-center">
                     <p className="text-sm text-muted-foreground">
                         Pole veel kontot?{" "}
-                        <Link href="/signup" className="text-cherry font-medium hover:underline">
+                        <Link href="/register" className="text-cherry font-medium hover:underline">
                             Registreeru
                         </Link>
                     </p>
