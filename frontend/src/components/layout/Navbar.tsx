@@ -1,8 +1,13 @@
-import { Search, Plus, User, Store, LogIn } from "lucide-react";
+"use client";
+
+import { Search, Plus, User, Store, LogIn, Heart, MessageCircle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
 import Image from "next/image";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +18,25 @@ import {
 import taltechLogo from '@/assets/taltech-logo.png'
 
 const Navbar = () => {
+  const {user, logout} = useAuth();
+  const router = useRouter();
+  const [search, setSearch] = useState("");
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (search.trim()) {
+      //Directs to browse page with search query
+      router.push(`/products?search=${encodeURIComponent(search.trim())}`);
+    }
+  };
+
+  const handleSellClick = (e: React.MouseEvent) => {
+    if (!user) {
+      e.preventDefault();
+      router.push("/login"); //Redirect to login if not authenticated
+    }
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="container flex h-16 items-center justify-between gap-7">
@@ -23,20 +47,39 @@ const Navbar = () => {
         </Link>
 
         {/* Search Bar */}
-        <div className="hidden md:flex flex-1 max-w-md mx-4">
+        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-4">
           <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>
             <Input
               placeholder="Search for items..." 
               className="pl-10 h-10 bg-secondary border-0"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-        </div>
+        </form>
 
         {/* Actions */}
         <div className="flex items-center gap-3">
-          <Link href="/sell">
-            <Button variant="cherry" size="sm" className='gap-2'>
+          {user && (
+            <>
+              {/*This only appears if logged in*/}
+              <Link href="/wishlist" className="hidden sm:flex">
+                <Button variant="ghost" size="icon" className="relative">
+                  <Heart className="h-5 w-5"/>
+                </Button>
+              </Link>
+
+              <Link href="/messages" className="hidden sm:flex">
+                <Button variant="ghost" size="icon">
+                  <MessageCircle className="h-5 w-5" />
+                </Button>
+              </Link>    
+            </>
+          )}
+
+          <Link href="/products/create" onClick={handleSellClick}>
+            <Button variant="cherry" size="sm" className="gap-2">
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Müü Midagi</span>
             </Button>
@@ -44,36 +87,61 @@ const Navbar = () => {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="relative h-9 w-9 rounded-full bg-secondary flex items-center justify-center hover:bg-muted transition-colors">
+              <button className="relative h-9 w-9 rounded-full bg-secondary flex items-center justify-center hover:bg-muted transition-colors overflow-hidden">
+                {/* Logic to show user icon or avatar if you add profiles later */}
                 <User className="h-4 w-4 text-foreground"/>
               </button>
             </DropdownMenuTrigger>
+
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem asChild>
-                <Link href="/login" className="flex items-center gap-2 cursor-pointer">
-                  <LogIn className="h-4 w-4"/>
-                  Logi sisse
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/my-store" className="flex items-center gap-2 cursor-pointer">
-                  <Store className="h-4 w-4"/>
-                  Mu pood
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/account" className="flex items-center gap-2 cursor-pointer">
-                  <User className="h-4 w-4" />
-                  Mu konto
-                </Link>
-              </DropdownMenuItem>
+              {user ? (
+                <>
+                  <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                    {user.email}
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/my-store" className="flex items-center gap-2 cursor-pointer">
+                      <Store className="h-4 w-4"/>
+                      Minu Pood
+                    </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem asChild>
+                    <Link href="/account" className="flex items-center gap-2 cursor-pointer">
+                      <User className="h-4 w-4"/>
+                      Konto
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive">
+                    <LogOut className="h-4 w-4 mr-2"/>
+                    Logi välja
+                  </DropdownMenuItem>
+                </>
+              ) : (
+                <>
+                  <DropdownMenuItem asChild>
+                    <Link href="/login" className="flex items-center gap-2 cursor-pointer">
+                      <LogIn className="h-4 w-4"/>
+                      Logi sisse
+                    </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem asChild>
+                    <Link href="/register" className="flex items-center gap-2 cursor-pointer">
+                      <User className="h-4 w-4"/>
+                      Loo kontot
+                    </Link>
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </div>
     </header>
-  )
+  );
 }
 
 export default Navbar;
