@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { apiService } from '@/lib/api'
 import { ProductCreationResponse } from '@/types/product'
-import Button from '@/components/ui/Button'
+import {Button} from '@/components/ui/Button'
 
 export default function ProductDetail() {
   const router = useRouter()

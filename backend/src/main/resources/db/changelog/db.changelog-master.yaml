@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/002-create-orders-table.yaml
   - include:
       file: db/changelog/004-create-categories-table.yaml
+  - include:
+      file: db/changelog/005-add-image-url-to-products.yaml

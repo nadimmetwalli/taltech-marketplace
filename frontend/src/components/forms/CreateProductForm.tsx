@@ -1,108 +1,217 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Input from '@/components/ui/Input'
-import Textarea from '@/components/ui/Textarea'
-import Button from '@/components/ui/Button'
-import { apiService } from '@/lib/api'
-import { ProductCreationRequest } from '@/types/product'
+import { useState, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Label } from "@/components/ui/label";
+import Textarea from "@/components/ui/Textarea";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { apiService } from "@/lib/api";
+import { 
+  ImagePlus, 
+  ArrowRight, 
+  ArrowLeft, 
+  Check,
+  X,
+  Loader2
+} from "lucide-react";
+
+// Design constants from prototype
+const conditions = [
+  { value: "new", label: "New" },
+  { value: "like_new", label: "Like New" },
+  { value: "good", label: "Good" },
+  { value: "fair", label: "Fair" },
+  { value: "poor", label: "Poor" },
+];
+
+const handoverOptions = [
+  { value: "library", label: "Library Meetup" },
+  { value: "campus", label: "On Campus" },
+  { value: "dorm", label: "Dorm Pickup" },
+  { value: "shipping", label: "Shipping Available" },
+];
 
 export default function CreateProductForm() {
-  const router = useRouter()
-  const [formData, setFormData] = useState<ProductCreationRequest>({
-    name: '',
-    description: '',
-    price: 0
-  })
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
+  const router = useRouter();
+  const { toast } = useToast();
+  const { user } = useAuth();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: name === 'price' ? parseFloat(value) || 0 : value
-    }))
+  const [step, setStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    images: [] as string[],
+    name: "", // Maps to your backend 'name'
+    category: "",
+    condition: "",
+    description: "",
+    price: "",
+    handover: "",
+  });
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // 1. Auth Protection Logic
+  if (!user) {
+    return (
+      <div className="text-center py-16">
+        <h1 className="font-poppins text-2xl font-bold mb-4">Sign in to sell items</h1>
+        <p className="text-muted-foreground mb-6">Create an account to start selling to other students</p>
+        <Button variant="cherry" onClick={() => router.push('/login')}>
+          Sign In
+        </Button>
+      </div>
+    );
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError('')
-    setSuccessMessage('')
+  // 2. Wizard Navigation Logic
+  const validateStep = (currentStep: number) => {
+    const newErrors: Record<string, string> = {};
+    if (currentStep === 2 && !formData.name.trim()) newErrors.name = "Title is required";
+    if (currentStep === 3 && (!formData.price || parseFloat(formData.price) <= 0)) {
+      newErrors.price = "Please enter a valid price";
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const nextStep = () => validateStep(step) && setStep(prev => Math.min(prev + 1, 3));
+  const prevStep = () => setStep(prev => Math.max(prev - 1, 1));
+
+  // 3. Final Submit to Spring Boot
+  const handleSubmit = async () => {
+    if (!validateStep(3)) return;
+    setIsLoading(true);
 
     try {
-      await apiService.createProduct(formData)
-      setSuccessMessage('Product created successfully!')
-      setFormData({ name: '', description: '', price: 0 })
-      setTimeout(() => router.push('/products'), 2000)
-    } catch {
-      setError('Failed to create product. Please check the details.')
+      // Connects to your backend ProductCreationRequest
+      await apiService.createProduct({
+        name: formData.name,
+        description: formData.description,
+        price: parseFloat(formData.price)
+      });
+
+      toast({
+        title: "Listing created! 🎉",
+        description: "Your item is now visible to other students.",
+      });
+      router.push("/products");
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: "Failed to create listing. Please check your connection.",
+        variant: "destructive",
+      });
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   return (
-    <div className="w-full max-w-md mx-auto bg-white rounded-2xl shadow-xl p-8">
-      {/* Logo + Title + Description */}
-      <div className="flex flex-col items-center mb-6">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-pink-500 to-pink-600 rounded-full mb-4">
-          <svg className="w-8 h-8 text-black" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
-          </svg>
-        </div>
+    <div className="w-full max-w-2xl mx-auto py-8">
+      <h1 className="font-poppins text-3xl font-bold text-foreground mb-2">Sell an Item</h1>
+      <p className="text-muted-foreground mb-8">List your item in 3 easy steps</p>
 
-        <h1 className="text-2xl font-bold text-gray-900 text-center mb-2">
-          Create Product
-        </h1>
-        <p className="text-sm text-gray-600 text-center">
-          List your product to sell on TalTech Marketplace
-        </p>
+      {/* Progress Steps UI */}
+      <div className="flex items-center gap-2 mb-8">
+        {[1, 2, 3].map((num) => (
+          <div key={num} className="flex items-center gap-2 flex-1">
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
+              step >= num ? 'bg-cherry text-white' : 'bg-secondary text-muted-foreground'
+            }`}>
+              {step > num ? <Check className="h-4 w-4" /> : num}
+            </div>
+            {num < 3 && <div className={`flex-1 h-1 rounded-full ${step > num ? 'bg-cherry' : 'bg-secondary'}`} />}
+          </div>
+        ))}
       </div>
 
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          placeholder="Product Name"
-          disabled={isLoading}
-        />
-        <Textarea
-          name="description"
-          value={formData.description}
-          onChange={handleChange}
-          placeholder="Description"
-          disabled={isLoading}
-          className="h-24 w-full"
-        />
-        <Input
-          name="price"
-          type="text"
-          value={formData.price === 0 ? '' : formData.price}
-          onChange={handleChange}
-          placeholder="Price (€)"
-          inputMode="decimal"
-          disabled={isLoading}
-        />
+      <div className="bg-card rounded-3xl border border-border p-8 shadow-card">
+        {/* Step 1: Images (Placeholder for now) */}
+        {step === 1 && (
+          <div className="space-y-6">
+            <h2 className="font-poppins text-xl font-semibold mb-2">Add Photos</h2>
+            <div className="aspect-video rounded-2xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-2">
+              <ImagePlus className="h-10 w-10 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">Photos will be saved to your profile soon!</p>
+            </div>
+          </div>
+        )}
 
-        {error && <p className="text-red-500 text-sm">{error}</p>}
-        {successMessage && <p className="text-green-500 text-sm">{successMessage}</p>}
+        {/* Step 2: Details */}
+        {step === 2 && (
+          <div className="space-y-6">
+            <h2 className="font-poppins text-xl font-semibold">Item Details</h2>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Title *</Label>
+                <Input
+                  id="name"
+                  placeholder="e.g., MacBook Pro 2021 M1"
+                  value={formData.name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                />
+                {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  placeholder="Describe your item..."
+                  value={formData.description}
+                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                  rows={4}
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
-        <Button type="submit" disabled={isLoading} className="w-full">
-          {isLoading ? 'Creating...' : 'Create Product'}
-        </Button>
-      </form>
+        {/* Step 3: Pricing */}
+        {step === 3 && (
+          <div className="space-y-6">
+            <h2 className="font-poppins text-xl font-semibold">Set Your Price</h2>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="price">Price (€) *</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  placeholder="0.00"
+                  value={formData.price}
+                  onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
+                  className="text-2xl font-bold h-14"
+                />
+                {errors.price && <p className="text-sm text-destructive">{errors.price}</p>}
+              </div>
+            </div>
+          </div>
+        )}
 
-      <div className="mt-6 text-center text-gray-500 text-sm">
-        &copy; {new Date().getFullYear()} TalTech Marketplace. All rights reserved.
+        {/* Navigation Buttons */}
+        <div className="flex justify-between mt-8 pt-6 border-t">
+          {step > 1 ? (
+            <Button variant="ghost" onClick={prevStep} className="gap-2">
+              <ArrowLeft className="h-4 w-4" /> Back
+            </Button>
+          ) : <div />}
+
+          {step < 3 ? (
+            <Button variant="cherry" onClick={nextStep} className="gap-2">
+              Next <ArrowRight className="h-4 w-4" />
+            </Button>
+          ) : (
+            <Button variant="cherry" onClick={handleSubmit} disabled={isLoading} className="gap-2">
+              {isLoading ? <Loader2 className="animate-spin h-4 w-4" /> : "Publish Listing"}
+              <Check className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       </div>
     </div>
-  )
+  );
 }

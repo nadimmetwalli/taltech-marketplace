@@ -22,12 +22,14 @@ public class Product {
     private String description;
     private BigDecimal price;
     private LocalDateTime createdAt;
+    private String imageUrl;
 
     // Custom constructor for creating new products
     public Product(String name, String description, BigDecimal price) {
         this.name = name;
         this.description = description;
         this.price = price;
+        this.imageUrl = imageUrl;
         this.createdAt = LocalDateTime.now();
     }
 
