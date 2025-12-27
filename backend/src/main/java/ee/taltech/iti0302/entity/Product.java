@@ -21,15 +21,23 @@ public class Product {
     private String name;
     private String description;
     private BigDecimal price;
-    private LocalDateTime createdAt;
     private String imageUrl;
+    private LocalDateTime createdAt;
 
-    // Custom constructor for creating new products
-    public Product(String name, String description, BigDecimal price) {
+    /**
+     * This links the product to a specific user (the owner).
+     * Many products can belong to one user.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    public Product(String name, String description, BigDecimal price, String imageUrl, User user) {
         this.name = name;
         this.description = description;
         this.price = price;
         this.imageUrl = imageUrl;
+        this.user = user;
         this.createdAt = LocalDateTime.now();
     }
 

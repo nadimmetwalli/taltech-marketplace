@@ -12,5 +12,6 @@ public class ProductCreationRequest {
     private String name;
     private String description;
     private BigDecimal price; // Exact decimal representation
-    private String imageUrl; 
+    private String imageUrl;
+    private Long userId; 
 }

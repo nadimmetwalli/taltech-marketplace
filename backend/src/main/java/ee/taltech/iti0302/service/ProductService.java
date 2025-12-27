@@ -5,9 +5,11 @@ import ee.taltech.iti0302.dto.ProductCreationResponse;
 import ee.taltech.iti0302.dto.ProductUpdateRequest;
 import ee.taltech.iti0302.dto.ProductUpdateResponse;
 import ee.taltech.iti0302.entity.Product;
+import ee.taltech.iti0302.entity.User;
 import ee.taltech.iti0302.mapper.ProductMapper;
 import ee.taltech.iti0302.repository.OrderRepository;
 import ee.taltech.iti0302.repository.ProductRepository;
+import ee.taltech.iti0302.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,45 +20,47 @@ import java.util.List;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final UserRepository userRepository; // Added
     private final ProductMapper productMapper;
     private final OrderRepository orderRepository;
 
     public ProductService(ProductRepository productRepository,
+                          UserRepository userRepository,
                           ProductMapper productMapper,
                           OrderRepository orderRepository) {
         this.productRepository = productRepository;
+        this.userRepository = userRepository;
         this.productMapper = productMapper;
         this.orderRepository = orderRepository;
     }
 
-    /** Create a new product using DTO-based mapping. */
     @Transactional
     public ProductCreationResponse createProduct(ProductCreationRequest request) {
-        if (request.getName() == null || request.getName().isBlank()) {
-            throw new IllegalArgumentException("Product name cannot be empty");
-        }
-        if (request.getPrice() == null || request.getPrice().compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Price must be positive");
-        }
+        // Find the owner in the database
+        User owner = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         Product product = productMapper.toEntity(request);
+        product.setUser(owner); // Link the user to the product
+        
         Product saved = productRepository.save(product);
-
-        ProductCreationResponse dto = productMapper.toResponse(saved);
-        dto.setOrdersCount(orderRepository.countByProduct_Id(saved.getId()));
-        return dto;
+        return productMapper.toResponse(saved);
     }
 
-    /** Get all products as response DTOs. */
+    /** Get all products */
     @Transactional(readOnly = true)
     public List<ProductCreationResponse> getAllProducts() {
         return productRepository.findAll().stream()
-            .map(p -> {
-                var dto = productMapper.toResponse(p);
-                dto.setOrdersCount(orderRepository.countByProduct_Id(p.getId()));
-                return dto;
-            })
-            .toList();
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    /** NEW: Get products for a specific store */
+    @Transactional(readOnly = true)
+    public List<ProductCreationResponse> getProductsByUserId(Long userId) {
+        return productRepository.findByUserId(userId).stream()
+                .map(productMapper::toResponse)
+                .toList();
     }
 
     /** Delete a product by its ID. */

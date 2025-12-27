@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20251226-link-user-product
+      author: nadim
+      changes:
+        - addColumn:
+            tableName: products
+            columns:
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    foreignKeyName: fk_product_user
+                    referencedTableName: users
+                    referencedColumnNames: id
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: store_name
+                  type: VARCHAR(255)
+              - column:
+                  name: bio
+                  type: VARCHAR(1000)

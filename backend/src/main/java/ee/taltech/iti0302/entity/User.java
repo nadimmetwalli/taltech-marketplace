@@ -8,9 +8,9 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
-@Data                    // ← Generates getters, setters, toString, equals, hashCode
-@NoArgsConstructor       // ← Generates User() constructor
-@AllArgsConstructor      // ← Generates User(all fields) constructor
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,16 +28,23 @@ public class User {
     @Column(name = "password", nullable = false)
     private String password;
 
+    @Column(name = "store_name")
+    private String storeName;
+
+    @Column(name = "bio", length = 1000)
+    private String bio;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    // Custom constructor for registration (without id and createdAt)
+    // Updated custom constructor for registration
     public User(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.createdAt = LocalDateTime.now();
+        // We leave storeName and bio empty at first registration
     }
 
     @PrePersist

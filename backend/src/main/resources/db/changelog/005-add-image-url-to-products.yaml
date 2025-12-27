@@ -1,7 +1,13 @@
 databaseChangeLog:
   - changeSet:
       id: 20251226-add-image-url
-      author: roger
+      author: nadim
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            columnExists:
+              tableName: products
+              columnName: image_url
       changes:
         - addColumn:
             tableName: products
