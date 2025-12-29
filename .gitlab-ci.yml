@@ -14,6 +14,8 @@ variables:
 frontend_build:
   stage: build
   image: $CI_NODE_IMAGE
+  tags:
+    - hipster
   before_script:
     - cd frontend
     - npm ci
@@ -30,6 +32,8 @@ frontend_build:
 frontend_test:
   stage: test
   image: $CI_NODE_IMAGE
+  tags:
+    - hipster
   before_script:
     - cd frontend
     - npm ci
@@ -47,6 +51,8 @@ frontend_test:
 backend_build:
   stage: build
   image: $CI_GRADLE_IMAGE
+  tags:
+    - hipster
   before_script:
     - cd backend
     - chmod +x gradlew
@@ -63,6 +69,8 @@ backend_build:
 backend_test:
   stage: test
   image: $CI_GRADLE_IMAGE
+  tags:
+    - hipster
   before_script:
     - cd backend
     - chmod +x gradlew
@@ -74,7 +82,7 @@ backend_test:
     - merge_requests
 
 ########################
-# DOCKER IMAGE (using Kaniko - no privileged mode required)
+# DOCKER IMAGE
 ########################
 
 backend_docker_image:
@@ -82,6 +90,8 @@ backend_docker_image:
   image:
     name: gcr.io/kaniko-project/executor:v1.23.2-debug
     entrypoint: [""]
+  tags:
+    - hipster
   dependencies:
     - backend_build
   before_script:
