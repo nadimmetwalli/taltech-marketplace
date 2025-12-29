@@ -21,6 +21,8 @@ public class Product {
     private String name;
     private String description;
     private BigDecimal price;
+    private String condition;
+    private String handoverOption;
     private String imageUrl;
     private LocalDateTime createdAt;
 
@@ -37,6 +39,8 @@ public class Product {
         this.description = description;
         this.price = price;
         this.imageUrl = imageUrl;
+        this.condition = condition;
+        this.handoverOption = handoverOption;
         this.user = user;
         this.createdAt = LocalDateTime.now();
     }

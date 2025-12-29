@@ -1,24 +1,21 @@
-'use client'
+"use client";
 
-import ProductDetailPage from '@/components/products/ProductDetailsPage'
-import { useRouter } from 'next/navigation'
+import { useParams } from "next/navigation";
+import ProductDetailsPage from "@/components/products/ProductDetailsPage";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/home/Footer";
 
-export default function ProductDetail() {
-  const router = useRouter()
+export default function Page() {
+  const params = useParams();
+  const productId = params.productId as string;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex flex-col items-center justify-start p-4 pt-8 gap-4">
-      <div className="w-full max-w-md flex justify-center">
-        <button
-          onClick={() => router.push('/products')}
-          className="w-full max-w-md px-6 py-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white hover:from-pink-600 hover:to-pink-700 rounded-xl font-medium transition text-center"
-        >
-          &larr; Back to Products
-        </button>
-      </div>
-      <div className="w-full max-w-md">
-        <ProductDetailPage />
-      </div>
+    <div className="min-h-screen bg-background flex flex-col">
+      <Navbar />
+      <main className="flex-1">
+        <ProductDetailsPage productId={productId} />
+      </main>
+      <Footer />
     </div>
-  )
+  );
 }

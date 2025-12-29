@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/005-add-image-url-to-products.yaml
   - include:
       file: db/changelog/006-link-user-to-products.yaml
+  - include:
+      file: db/changelog/007-add-details-to-products.yaml

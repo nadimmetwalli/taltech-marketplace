@@ -125,6 +125,8 @@ const SellItem = () => {
             description: formData.description,
             price: parseFloat(formData.price),
             imageUrl: formData.images.length > 0 ? formData.images[0] : undefined,
+            condition: formData.condition,
+            handoverOption: formData.handover,
             userId: user.id // THE FIX: Sending your ID to the backend
           });
 
