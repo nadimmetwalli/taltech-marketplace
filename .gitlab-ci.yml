@@ -7,15 +7,13 @@ variables:
   CI_NODE_IMAGE: "node:20-alpine"
   CI_GRADLE_IMAGE: "gradle:8.7.0-jdk21-alpine"
 
-########################
+#########################
 # FRONTEND
 ########################
-
 frontend_build:
   stage: build
   image: $CI_NODE_IMAGE
-  tags:
-    - hipster
+  # 'tags' removed here so it uses a Docker runner
   before_script:
     - cd frontend
     - npm ci
@@ -32,8 +30,7 @@ frontend_build:
 frontend_test:
   stage: test
   image: $CI_NODE_IMAGE
-  tags:
-    - hipster
+  # 'tags' removed here so it uses a Docker runner
   before_script:
     - cd frontend
     - npm ci
@@ -44,10 +41,9 @@ frontend_test:
     - master
     - merge_requests
 
-########################
+#########################
 # BACKEND
 ########################
-
 backend_build:
   stage: build
   image: $CI_GRADLE_IMAGE
@@ -81,10 +77,9 @@ backend_test:
     - master
     - merge_requests
 
-########################
+#########################
 # DOCKER IMAGE
 ########################
-
 backend_docker_image:
   stage: docker
   image:
