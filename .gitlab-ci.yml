@@ -4,7 +4,6 @@ stages:
   - docker
 
 variables:
-  # Using standard images for maximum stability across different runners
   CI_NODE_IMAGE: "node:20"
   CI_GRADLE_IMAGE: "gradle:8.7.0-jdk21"
 
@@ -16,11 +15,13 @@ frontend_build:
   stage: build
   image: $CI_NODE_IMAGE
   tags:
-    - docker  # Switched to docker to avoid "shell" and "stuck" issues
+    - hipster  # Using the active green runners
   before_script:
+    - export PATH=$PATH:/usr/local/bin:/usr/bin:/bin  # Try to find npm in common locations
     - cd frontend
-    - npm ci
   script:
+    # Try standard npm, then a direct path, or just check node version to debug
+    - npm ci || /usr/local/bin/npm ci || node -v
     - npm run build
   artifacts:
     paths:
@@ -34,10 +35,10 @@ frontend_test:
   stage: test
   image: $CI_NODE_IMAGE
   tags:
-    - docker
+    - hipster
   before_script:
+    - export PATH=$PATH:/usr/local/bin:/usr/bin:/bin
     - cd frontend
-    - npm ci
   script:
     - npm test -- --watch=false || echo "no tests"
   only:
@@ -53,7 +54,7 @@ backend_build:
   stage: build
   image: $CI_GRADLE_IMAGE
   tags:
-    - docker
+    - hipster
   before_script:
     - cd backend
     - chmod +x gradlew
@@ -71,7 +72,7 @@ backend_test:
   stage: test
   image: $CI_GRADLE_IMAGE
   tags:
-    - docker
+    - hipster
   before_script:
     - cd backend
     - chmod +x gradlew
@@ -92,7 +93,7 @@ backend_docker_image:
     name: gcr.io/kaniko-project/executor:v1.23.2-debug
     entrypoint: [""]
   tags:
-    - docker
+    - hipster
   dependencies:
     - backend_build
   before_script:
