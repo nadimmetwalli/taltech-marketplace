@@ -137,7 +137,7 @@ const SellItem = () => {
           
           // Redirect to My Store instead of the ugly list
           router.push("/my-store");
-        } catch (error: any) {
+        } catch (error: unknown) {
           toast({
             title: "Viga",
             description: "Toote loomine ebaõnnestus. Kontrolli ühendust.",

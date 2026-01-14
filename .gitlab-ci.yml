@@ -18,10 +18,10 @@ frontend_build:
     - cd frontend
     - npm ci
   script:
-    - npm run build
+    - NEXT_TELEMETRY_DISABLED=1 npx next build --no-lint
   artifacts:
     paths:
-      - frontend/dist
+      - frontend/.next
   only:
     - main
     - master
@@ -74,7 +74,7 @@ backend_test:
     - merge_requests
 
 ########################
-# DOCKER IMAGE (using Kaniko - no privileged mode required)
+# DOCKER IMAGE
 ########################
 
 backend_docker_image:

@@ -1,13 +1,15 @@
+import Link from "next/link";
+
 const Footer = () => {
   return (
     <footer className="py-8 border-t border-border">
       <div className="container mx-auto">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Logo */}
-          <a href="/" className="font-poppins font-bold text-lg">
+          <Link href="/" className="font-poppins font-bold text-lg">
             <span className="text-cherry">TalTech</span>
             <span className="text-foreground"> Marketplace</span>
-          </a>
+          </Link>
           
           {/* Links */}
           <nav className="flex items-center gap-6 text-sm text-muted-foreground">

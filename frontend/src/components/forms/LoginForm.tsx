@@ -74,9 +74,13 @@ const Login = () => {
 
             //3. Go to home page
             router.push("/");
-        } catch (err: any) {
+        } catch (err: unknown) {
             // If anything failed (internet down, wrong password, etc.)
-            setError(err.message || "Something went wrong. Please try again.")
+            if (err instanceof Error) {
+                setError(err.message || "Something went wrong. Please try again.");
+            } else {
+                setError("Something went wrong. Please try again.");
+            }
         } finally {
             setIsLoading(false); //Stop the "Thinking" animation
         }

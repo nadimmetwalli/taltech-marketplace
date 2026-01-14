@@ -10,7 +10,6 @@ import {
   ChevronLeft, Loader2, ShoppingCart 
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { formatDistanceToNow } from "date-fns";
 
 interface Props {
   productId: string;
@@ -131,7 +130,7 @@ export default function ProductDetailsPage({productId}: Props) {
             </span>
             <span className="flex items-center gap-2">
               <Clock className="h-4 w-4" /> 
-              Lisatud: {product.createdAt ? formatDistanceToNow(new Date(product.createdAt), { addSuffix: true }) : "Hiljuti"}
+              Lisatud: {product.createdAt ? new Date(product.createdAt).toLocaleDateString('et-EE') : "Hiljuti"}
             </span>
           </div>
 

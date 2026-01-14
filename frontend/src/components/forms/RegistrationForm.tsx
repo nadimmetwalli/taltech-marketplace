@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiService } from "@/lib/api";
-import { Mail, Lock, User, ArrowRight, CheckCircle } from "lucide-react";
-import type { UserRegistrationRequest, FormErrors } from "@/types/auth";
+import { Mail, Lock, ArrowRight, CheckCircle } from "lucide-react";
+import type { UserRegistrationRequest } from "@/types/auth";
 
 export default function RegistrationForm() {
     const router = useRouter();
@@ -56,7 +56,7 @@ export default function RegistrationForm() {
                 title: "Konto loomine õnnestus!",
                 description: "Tere tulemast TalTechi MarketPlace’i."
             });
-        } catch (err: any) {
+        } catch (err: unknown) {
             setError("Registreerimine ebaõnnestus. E-post võib olla juba kasutusel");
         } finally {
             setIsLoading(false);

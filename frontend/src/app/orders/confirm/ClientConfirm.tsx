@@ -73,7 +73,7 @@ export default function ClientConfirm() {
     if (!productId) return
     setLoading(true); setMsg(null)
     try {
-      await apiService.createOrder({ productId, quantity: qty, customerName: 'web' })
+      await apiService.createQuickOrder(productId)
       setMsg({ type: 'ok', text: `Tellimus esitatud: ${product?.name ?? ''} x${qty}.` })
       setTimeout(() => router.push('/orders'), 1000)
     } catch (e) {

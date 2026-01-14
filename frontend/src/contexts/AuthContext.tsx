@@ -4,8 +4,15 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 import { useRouter } from 'next/navigation';
 import { LoginResponse } from '@/types/auth';
 
+interface User {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+}
+
 interface AuthContextType {
-    user: any | null;
+    user: User | null;
     login: (data: LoginResponse) => void;
     logout: () => void;
     isLoading: boolean;
@@ -14,7 +21,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({children}: {children: ReactNode}) {
-    const [user, setUser] = useState<any | null>(null);
+    const [user, setUser] = useState<User | null>(null);
     const [isLoading, setLoading] = useState(true);
     const router = useRouter();
 
