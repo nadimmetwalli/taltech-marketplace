@@ -4,8 +4,8 @@ stages:
   - docker
 
 variables:
-  CI_NODE_IMAGE: "node:20"
-  CI_GRADLE_IMAGE: "gradle:8.7.0-jdk21"
+  CI_NODE_IMAGE: "node:20-alpine"
+  CI_GRADLE_IMAGE: "gradle:8.7.0-jdk21-alpine"
 
 ########################
 # FRONTEND
@@ -15,9 +15,11 @@ frontend_build:
   stage: build
   image: $CI_NODE_IMAGE
   tags:
-    - hipster  # Using the active green runners
+    - hipster
   before_script:
     - cd frontend
+    - node --version
+    - npm --version
   script:
     - npm ci
     - npm run build
@@ -35,7 +37,6 @@ frontend_test:
   tags:
     - hipster
   before_script:
-    - export PATH=$PATH:/usr/local/bin:/usr/bin:/bin
     - cd frontend
   script:
     - npm test -- --watch=false || echo "no tests"
@@ -55,6 +56,7 @@ backend_build:
     - hipster
   before_script:
     - cd backend
+    - sh -c 'ls -la gradlew'
     - chmod +x gradlew
   script:
     - ./gradlew clean bootJar --no-daemon
