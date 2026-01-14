@@ -7,13 +7,13 @@ variables:
   CI_NODE_IMAGE: "node:20-alpine"
   CI_GRADLE_IMAGE: "gradle:8.7.0-jdk21-alpine"
 
-########################
+#########################
 # FRONTEND
 ########################
-
 frontend_build:
   stage: build
   image: $CI_NODE_IMAGE
+  # 'tags' removed here so it uses a Docker runner
   before_script:
     - cd frontend
     - npm ci
@@ -30,6 +30,7 @@ frontend_build:
 frontend_test:
   stage: test
   image: $CI_NODE_IMAGE
+  # 'tags' removed here so it uses a Docker runner
   before_script:
     - cd frontend
     - npm ci
@@ -40,13 +41,14 @@ frontend_test:
     - master
     - merge_requests
 
-########################
+#########################
 # BACKEND
 ########################
-
 backend_build:
   stage: build
   image: $CI_GRADLE_IMAGE
+  tags:
+    - hipster
   before_script:
     - cd backend
     - chmod +x gradlew
@@ -63,6 +65,8 @@ backend_build:
 backend_test:
   stage: test
   image: $CI_GRADLE_IMAGE
+  tags:
+    - hipster
   before_script:
     - cd backend
     - chmod +x gradlew
@@ -73,15 +77,22 @@ backend_test:
     - master
     - merge_requests
 
+#########################
+# DOCKER IMAGE
 ########################
+<<<<<<< HEAD
 # DOCKER IMAGE
 ########################
 
+=======
+>>>>>>> 5ea5cb5f83d35e5a390b01d0cc618f482a82a7b5
 backend_docker_image:
   stage: docker
   image:
     name: gcr.io/kaniko-project/executor:v1.23.2-debug
     entrypoint: [""]
+  tags:
+    - hipster
   dependencies:
     - backend_build
   before_script:
