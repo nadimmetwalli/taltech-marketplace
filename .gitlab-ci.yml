@@ -47,9 +47,9 @@ frontend_test:
 
 backend_build:
   stage: build
-  image: $CI_GRADLE_IMAGE
   tags:
-    - ipt:
+    - hipster
+  before_script:
     - cd backend
     - chmod +x gradlew
   script:
@@ -65,9 +65,9 @@ backend_build:
 
 backend_test:
   stage: test
-  image: $CI_GRADLE_IMAGE
   tags:
-    - ipt:
+    - hipster
+  before_script:
     - cd backend
     - chmod +x gradlew
   script:
@@ -87,8 +87,8 @@ backend_docker_image:
     name: gcr.io/kaniko-project/executor:v1.23.2-debug
     entrypoint: [""]
   tags:
-    - shell-hipster
-  depees:
+    - hipster
+  dependencies:
     - backend_build
   before_script:
     - mkdir -p /kaniko/.docker
