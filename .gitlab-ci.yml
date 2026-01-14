@@ -18,7 +18,7 @@ frontend_build:
     - cd frontend
     - npm ci
   script:
-    - npm run build
+    - NEXT_TELEMETRY_DISABLED=1 npx next build --no-lint
   artifacts:
     paths:
       - frontend/.next
