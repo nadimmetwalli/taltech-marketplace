@@ -13,13 +13,10 @@ variables:
 
 frontend_build:
   stage: build
-  image: $CI_NODE_IMAGE
   tags:
-    - shell-hipster
+    - hipster
   before_script:
     - cd frontend
-    - node --version
-    - npm --version
   script:
     - npm ci
     - npm run build
@@ -33,9 +30,8 @@ frontend_build:
 
 frontend_test:
   stage: test
-  image: $CI_NODE_IMAGE
   tags:
-    - shell-hipster
+    - hipster
   before_script:
     - cd frontend
   script:
@@ -53,8 +49,7 @@ backend_build:
   stage: build
   image: $CI_GRADLE_IMAGE
   tags:
-    - shell-hipster
-  before_script:
+    - ipt:
     - cd backend
     - chmod +x gradlew
   script:
@@ -72,8 +67,7 @@ backend_test:
   stage: test
   image: $CI_GRADLE_IMAGE
   tags:
-    - shell-hipster
-  before_script:
+    - ipt:
     - cd backend
     - chmod +x gradlew
   script:
@@ -94,7 +88,7 @@ backend_docker_image:
     entrypoint: [""]
   tags:
     - shell-hipster
-  dependencies:
+  depees:
     - backend_build
   before_script:
     - mkdir -p /kaniko/.docker
