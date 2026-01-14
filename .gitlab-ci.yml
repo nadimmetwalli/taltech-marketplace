@@ -4,6 +4,7 @@ stages:
   - docker
 
 variables:
+  # Using standard images for maximum stability across different runners
   CI_NODE_IMAGE: "node:20"
   CI_GRADLE_IMAGE: "gradle:8.7.0-jdk21"
 
@@ -15,7 +16,7 @@ frontend_build:
   stage: build
   image: $CI_NODE_IMAGE
   tags:
-    - iti0302  # <--- Changed from hipster to your course-specific tag
+    - docker  # Switched to docker to avoid "shell" and "stuck" issues
   before_script:
     - cd frontend
     - npm ci
@@ -33,7 +34,7 @@ frontend_test:
   stage: test
   image: $CI_NODE_IMAGE
   tags:
-    - iti0302  # <--- Changed here too
+    - docker
   before_script:
     - cd frontend
     - npm ci
@@ -52,7 +53,7 @@ backend_build:
   stage: build
   image: $CI_GRADLE_IMAGE
   tags:
-    - iti0302  # <--- Changed here too
+    - docker
   before_script:
     - cd backend
     - chmod +x gradlew
@@ -70,7 +71,7 @@ backend_test:
   stage: test
   image: $CI_GRADLE_IMAGE
   tags:
-    - iti0302  # <--- Changed here too
+    - docker
   before_script:
     - cd backend
     - chmod +x gradlew
@@ -91,7 +92,7 @@ backend_docker_image:
     name: gcr.io/kaniko-project/executor:v1.23.2-debug
     entrypoint: [""]
   tags:
-    - iti0302  # <--- Changed here too
+    - docker
   dependencies:
     - backend_build
   before_script:
