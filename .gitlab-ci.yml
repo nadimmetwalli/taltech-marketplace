@@ -17,11 +17,9 @@ frontend_build:
   tags:
     - hipster  # Using the active green runners
   before_script:
-    - export PATH=$PATH:/usr/local/bin:/usr/bin:/bin  # Try to find npm in common locations
     - cd frontend
   script:
-    # Try standard npm, then a direct path, or just check node version to debug
-    - npm ci || /usr/local/bin/npm ci || node -v
+    - npm ci
     - npm run build
   artifacts:
     paths:
@@ -59,10 +57,11 @@ backend_build:
     - cd backend
     - chmod +x gradlew
   script:
-    - ./gradlew clean build -x test --no-daemon
+    - ./gradlew clean bootJar --no-daemon
   artifacts:
     paths:
       - backend/build/libs
+    expire_in: 1 week
   only:
     - main
     - master
