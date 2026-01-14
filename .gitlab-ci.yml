@@ -4,8 +4,9 @@ stages:
   - docker
 
 variables:
-  CI_NODE_IMAGE: "node:20-alpine"
-  CI_GRADLE_IMAGE: "gradle:8.7.0-jdk21-alpine"
+  # Using standard images instead of alpine to ensure tools like 'npm' are found correctly
+  CI_NODE_IMAGE: "node:20"
+  CI_GRADLE_IMAGE: "gradle:8.7.0-jdk21"
 
 ########################
 # FRONTEND
