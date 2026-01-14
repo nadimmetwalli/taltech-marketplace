@@ -13,6 +13,7 @@ variables:
 
 frontend_build:
   stage: build
+  image: node:20
   tags:
     - hipster
   before_script:
@@ -30,6 +31,7 @@ frontend_build:
 
 frontend_test:
   stage: test
+  image: node:20
   tags:
     - hipster
   before_script:
@@ -47,6 +49,7 @@ frontend_test:
 
 backend_build:
   stage: build
+  image: eclipse-temurin:21-jdk
   tags:
     - hipster
   before_script:
@@ -65,6 +68,7 @@ backend_build:
 
 backend_test:
   stage: test
+  image: eclipse-temurin:21-jdk
   tags:
     - hipster
   before_script:
