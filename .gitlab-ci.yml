@@ -4,8 +4,8 @@ stages:
   - docker
 
 variables:
-  CI_NODE_IMAGE: "node:20-slim"
-  CI_GRADLE_IMAGE: "gradle:latest"
+  CI_NODE_IMAGE: "node:20-alpine"
+  CI_GRADLE_IMAGE: "gradle:8.7.0-jdk21-alpine"
 
 ########################
 # FRONTEND
@@ -13,17 +13,15 @@ variables:
 
 frontend_build:
   stage: build
-  image: node:20
-  tags:
-    - hipster
+  image: $CI_NODE_IMAGE
   before_script:
     - cd frontend
-  script:
     - npm ci
+  script:
     - npm run build
   artifacts:
     paths:
-      - frontend/dist
+      - frontend/.next
   only:
     - main
     - master
@@ -31,11 +29,10 @@ frontend_build:
 
 frontend_test:
   stage: test
-  image: node:20
-  tags:
-    - hipster
+  image: $CI_NODE_IMAGE
   before_script:
     - cd frontend
+    - npm ci
   script:
     - npm test -- --watch=false || echo "no tests"
   only:
@@ -49,18 +46,15 @@ frontend_test:
 
 backend_build:
   stage: build
-  image: eclipse-temurin:21-jdk
-  tags:
-    - hipster
+  image: $CI_GRADLE_IMAGE
   before_script:
     - cd backend
     - chmod +x gradlew
   script:
-    - ./gradlew clean bootJar --no-daemon
+    - ./gradlew clean build -x test --no-daemon
   artifacts:
     paths:
       - backend/build/libs
-    expire_in: 1 week
   only:
     - main
     - master
@@ -68,9 +62,7 @@ backend_build:
 
 backend_test:
   stage: test
-  image: eclipse-temurin:21-jdk
-  tags:
-    - hipster
+  image: $CI_GRADLE_IMAGE
   before_script:
     - cd backend
     - chmod +x gradlew
@@ -90,8 +82,6 @@ backend_docker_image:
   image:
     name: gcr.io/kaniko-project/executor:v1.23.2-debug
     entrypoint: [""]
-  tags:
-    - hipster
   dependencies:
     - backend_build
   before_script:
