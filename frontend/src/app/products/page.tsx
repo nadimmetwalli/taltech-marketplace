@@ -2,7 +2,7 @@
 
 import ProductList from '@/components/products/ProductListPage'
 import { useRouter } from 'next/navigation'
-import Button from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
 
 export default function ProductsPage() {
   const router = useRouter()

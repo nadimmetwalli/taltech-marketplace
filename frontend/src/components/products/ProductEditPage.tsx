@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import Input from '@/components/ui/Input'
+import { Input } from '@/components/ui/Input'
 import Textarea from '@/components/ui/Textarea'
-import Button from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
 import { apiService } from '@/lib/api'
 import { ProductCreationRequest, ProductCreationResponse } from '@/types/product'
 
