@@ -1,103 +1,195 @@
-'use client'
+"use client";
 
+<<<<<<< HEAD
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { apiService } from '@/lib/api'
 import { ProductCreationResponse } from '@/types/product'
 import { Button } from '@/components/ui/Button'
+=======
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
+import { apiService } from "@/lib/api";
+import { Product } from "@/types/product";
+import { 
+  Heart, MessageCircle, Share2, MapPin, Clock, Shield, 
+  ChevronLeft, Loader2, ShoppingCart 
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+>>>>>>> signup-signin-logic
 
-export default function ProductDetail() {
-  const router = useRouter()
-  const params = useParams()
-  const productId = params?.productId
+interface Props {
+  productId: string;
+}
 
-  const [product, setProduct] = useState<ProductCreationResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [msg, setMsg] = useState('')
-  const [busy, setBusy] = useState(false)
+export default function ProductDetailsPage({productId}: Props) {
+  const router = useRouter();
+  const {toast} = useToast();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
+  //Fetch data from the backend
   useEffect(() => {
-    if (!productId) return
+    const fetchProduct = async () => {
+      try {
+        const data = await apiService.getProductById(Number(productId));
 
-    apiService.getProductById(Number(productId))
-      .then(setProduct)
-      .catch(() => setError('Failed to load product.'))
-      .finally(() => setLoading(false))
-  }, [productId])
+        //We cast the response to the Product type
+        setProduct(data as unknown as Product);
+      } catch (error) {
+        console.error("Product not found", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchProduct();
+  }, [productId]);
 
-  const handleDelete = async () => {
-    if (!productId) return
-    try {
-      await apiService.deleteProduct(Number(productId))
-      router.push('/products')
-    } catch {
-      setMsg('Failed to delete product.')
-    }
+  const handleShare = async () => {
+    await navigator.clipboard.writeText(window.location.href);
+    toast({title: "Link kopeeritud", description: "Toote link on lõikelaual"})
+  };
+
+  const conditionLabels: Record<string, string> = {
+    new: "Uus",
+    like_new: "Peaaegu uus",
+    good: "Heas korras",
+    normal: "Kasutatud",
+    poor: "Väga kasutatud",   
+  };
+
+  const handoverLabels: Record<string, string> = {
+    library: "Raamatukogu",
+    mainBuilding: "Peamaja fuajee",
+    studentHouse: "Tudengimaja",
+    shipping: "Pakiautomaat",
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="h-8 w-8 animate-spin text-cherry" />
+      </div>
+    );
   }
 
-  const handleOrder = async () => {
-    if (!productId) return
-    try {
-      setBusy(true)
-      setMsg('')
-      await apiService.createQuickOrder(Number(productId))
-      setMsg('Order created ✔')
-    } catch {
-      setMsg('Order failed ✖')
-    } finally {
-      setBusy(false)
-    }
+  if (!product) {
+    return (
+      <div>
+        <h1 className="text-2xl font-bold mb-4">Toodet ei leitud</h1>
+        <Button variant="cherry" onClick={() => router.push("/")}>Tagasi pealehele</Button>
+      </div>
+    );
   }
-
-  if (loading) return <p className="p-4 text-center">Loading product...</p>
-  if (error) return <p className="p-4 text-red-500 text-center">{error}</p>
-  if (!product) return <p className="p-4 text-center">Product not found.</p>
 
   return (
-    <div className="w-full max-w-md mx-auto bg-white rounded-2xl shadow-xl p-8">
-      <div className="flex flex-col items-center mb-6">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-pink-500 to-pink-600 rounded-full mb-4">
-          <svg className="w-8 h-8 text-black" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
-          </svg>
+    <div className="container py-8 max-w-6xl mx-auto px-4">
+      <nav className="mb-6">
+        <button onClick={() => router.back()} className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors">
+          <ChevronLeft className="h-4 w-4" /> Tagasi Sirvima
+        </button>
+      </nav>
+
+      <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
+        {/*Left side*/}
+        <div className="space-y-4">
+          <div className="relative aspect-[4/3] bg-secondary rounded-3xl overflow-hidden shadow-sm">
+            {product.imageUrl ? (
+              <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground italic bg-muted">Pilt puudub</div>
+            )}
+          </div>
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 text-center">{product.name}</h1>
+
+        {/*Right side*/}
+        <div className="space-y-6">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="bg-secondary text-secondary-foreground text-[10px] uppercase font-bold px-2 py-0.5 rounded-full">
+                {product.handoverOption ? handoverLabels[product.handoverOption] : "Taltech Kampus"}
+              </span>
+
+              {/*Dynamic condition badge*/}
+              <span className="border border-border text-muted-foreground text-[10px] uppercase font-bold px-2 py-0.5 rounded-full">
+                {product.condition ? conditionLabels[product.condition] : "Heas korras"}
+              </span>
+            </div>
+            <h1 className="font-poppins text-3xl md:text-4xl font-bold text-foreground leading-tight">
+              {product.name}
+            </h1>
+          </div>
+
+          <p className="text-4xl font-bold font-poppins text-cherry">
+            €{product.price}
+          </p>
+
+          <div className="space-y-4">
+            <h3 className="font-semibold text-foreground">Kirjeldus</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              {product.description || "Selle toote kohta puudub kirjeldus."}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-6 text-sm text-muted-foreground pt-2 border-t border-border">
+            <span className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-cherry" /> {product.handoverOption ? handoverLabels[product.handoverOption] : "TalTech"}
+            </span>
+            <span className="flex items-center gap-2">
+              <Clock className="h-4 w-4" /> 
+              Lisatud: {product.createdAt ? new Date(product.createdAt).toLocaleDateString('et-EE') : "Hiljuti"}
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-4">
+            <Button variant="cherry" size="lg" className="flex-1 gap-2 h-14 text-lg">
+              <ShoppingCart className="h-5 w-5" /> Osta kohe
+            </Button>
+            <Button variant="outline" size="lg" className="flex-1 gap-2 h-14 text-lg hover:bg-cherry/5">
+              <MessageCircle className="h-5 w-5" /> Sõnum müüjale
+            </Button>
+          </div>
+
+          <div className="flex gap-4">
+            <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-cherry transition-colors">
+              <Heart className="h-4 w-4" /> Salvesta sooviloendisse
+            </button>
+            <button onClick={handleShare} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-cherry transition-colors">
+              <Share2 className="h-4 w-4" /> Jaga kuulutust
+            </button>
+          </div>
+
+          <div className="bg-card rounded-3xl border border-border p-6 mt-8 shadow-sm">
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center text-xl font-bold text-muted-foreground ring-2 ring-background">
+                   {product.user?.firstName?.[0] || "S"}
+                </div>
+                <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-cherry rounded-full border-2 border-background flex items-center justify-center">
+                  <Shield className="h-3 w-3 text-white" />
+                </div>
+              </div>
+              
+              <div className="flex-1">
+                <h3 className="font-bold text-foreground">
+                  {product.user?.storeName || `${product.user?.firstName || 'TalTech'} Müüja`}
+                </h3>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                  <span>⭐ 5.0 reiting</span>
+                  <span>•</span>
+                  <span className="text-cherry font-medium italic">Kontrollitud tudeng</span>
+                </div>
+              </div>
+
+              <Button variant="outline" size="sm" onClick={() => router.push(`/seller/${product.user?.id}`)}>
+                Vaata poodi
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <p className="text-gray-700 mb-2">€{product.price.toFixed(2)}</p>
-      <p className="text-gray-600 mb-4">{product.description}</p>
-      <p className="text-gray-500 text-sm mb-6">
-        Created at: {new Date(product.createdAt).toLocaleString()}
-      </p>
-
-
-      <div className="flex flex-col gap-4">
-        <Button
-          onClick={handleOrder}
-          disabled={busy}
-          className="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700"
-        >
-          {busy ? 'Ordering…' : 'Order'}
-        </Button>
-
-        <div className="flex gap-4">
-          <Button
-            onClick={() => router.push(`/products/edit/${product.id}`)}
-            className="flex-1"
-          >
-            Edit
-          </Button>
-          <Button
-            onClick={handleDelete}
-            className="flex-1 bg-red-500 hover:bg-red-600"
-          >
-            Delete
-          </Button>
-        </div>
-      </div>
-
-      {msg && <p className="mt-4 text-sm text-gray-600 text-center">{msg}</p>}
     </div>
   )
 }

@@ -14,6 +14,9 @@ public class ProductCreationResponse {
     private String name;
     private String description;
     private BigDecimal price; // Exact decimal representation
+    private String imageUrl;
+    private String condition;
+    private String handoverOption;
     private LocalDateTime createdAt;
     private long ordersCount;
 }

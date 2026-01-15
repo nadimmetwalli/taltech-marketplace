@@ -77,6 +77,12 @@ public class ProductController {
         }
     }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<ProductCreationResponse>> getProductsByUser(@PathVariable Long userId) {
+    List<ProductCreationResponse> response = productService.getProductsByUserId(userId);
+    return ResponseEntity.ok(response);
+    }
+
     /** Update an existing product by its ID. */
     @PutMapping("/{productId}")
     public ResponseEntity<ProductUpdateResponse> updateProduct(

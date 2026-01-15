@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20251228-product-details
+      author: nadim
+      changes:
+        - addColumn:
+            tableName: products
+            columns:
+              - column:
+                  name: condition
+                  type: VARCHAR(50)
+              - column:
+                  name: handover_option
+                  type: VARCHAR(100)

@@ -30,7 +30,8 @@ export default function LikedItemsPage() {
     if (!confirm(`Eemalda toode lemmikutest?`)) return
     setLoading(true); setMsg(null)
     try {
-      await apiService.deleteOrder(id)
+      // Delete the order/favorite item by calling the delete endpoint
+      await fetch(`http://localhost:8081/api/orders/${id}`, { method: 'DELETE' })
       setLikedItems(items => items.filter(x => x.id !== id))
       setMsg({ type: 'ok', text: 'Toode eemaldatud lemmikutest.' })
     } catch (e) {

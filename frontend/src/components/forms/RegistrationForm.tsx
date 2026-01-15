@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiService } from "@/lib/api";
-import { Mail, Lock, User, ArrowRight, CheckCircle } from "lucide-react";
-import type { UserRegistrationRequest, FormErrors } from "@/types/auth";
+import { Mail, Lock, ArrowRight, CheckCircle } from "lucide-react";
+import type { UserRegistrationRequest } from "@/types/auth";
 
 export default function RegistrationForm() {
     const router = useRouter();
@@ -56,7 +56,7 @@ export default function RegistrationForm() {
                 title: "Konto loomine õnnestus!",
                 description: "Tere tulemast TalTechi MarketPlace’i."
             });
-        } catch (err: any) {
+        } catch (err: unknown) {
             setError("Registreerimine ebaõnnestus. E-post võib olla juba kasutusel");
         } finally {
             setIsLoading(false);
@@ -73,16 +73,16 @@ export default function RegistrationForm() {
         return (
             <div className="w-full max-w-md text-center animate-in fade-in zoom-in duration-300">
                 <div className="bg-card rounded-3xl border border-border p-8 shadow-card">
-                    <div className="w-16 h-16 bg-cherry/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <div className="w-17 h-16 bg-cherry/10 rounded-full flex items-center justify-center mx-auto mb-6">
                         <CheckCircle className="h-8 w-8 text-cherry" />
                     </div>
                     <h1 className="font-poppins text-2xl font-bold text-foreground mb-2">
-                        Tere Tulemast!🎉
+                        Tere Tulemast!
                     </h1>
-                    <p>
+                    <p className="text-muted-foreground mt-4">
                         Sinu konto on loodud. Vaata, mida teised tudengid müüvad, või loo oma pood ja hakka raha teenima.
                     </p>
-                    <Button variant="cherry" className="w-full" size="lg" onClick={() => router.push("/login")}>
+                    <Button variant="cherry" className="w-full mt-4" size="lg" onClick={() => router.push("/login")}>
                         Logi sisse, et alustada
                         <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>

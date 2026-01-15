@@ -46,8 +46,8 @@ const Login = () => {
                 password: password
             };
 
-            // The Fetch call: Sending data to http://localhost:8080/api/users/login
-            const response = await fetch("http://localhost:8080/api/users/login", {
+            // The Fetch call: Sending data to http://localhost:8081/api/users/login
+            const response = await fetch("http://localhost:8081/api/users/login", {
                 method: "POST", //Post means "Sending new information"
                 headers: {
                     "Content-Type": "application/json",
@@ -74,9 +74,13 @@ const Login = () => {
 
             //3. Go to home page
             router.push("/");
-        } catch (err: any) {
+        } catch (err: unknown) {
             // If anything failed (internet down, wrong password, etc.)
-            setError(err.message || "Something went wrong. Please try again.")
+            if (err instanceof Error) {
+                setError(err.message || "Something went wrong. Please try again.");
+            } else {
+                setError("Something went wrong. Please try again.");
+            }
         } finally {
             setIsLoading(false); //Stop the "Thinking" animation
         }

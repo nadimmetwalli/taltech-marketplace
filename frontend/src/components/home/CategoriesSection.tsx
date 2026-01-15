@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Sofa, Laptop, Wrench, Bike, Shirt, Utensils, MoreHorizontal, Volleyball, Watch } from "lucide-react";
+import { BookOpen, Sofa, Laptop, Bike, Shirt, MoreHorizontal, Volleyball, Watch } from "lucide-react";
 
 const CategoriesSection = () => {
 
