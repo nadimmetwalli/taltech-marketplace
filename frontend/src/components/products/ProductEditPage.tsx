@@ -2,15 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-<<<<<<< HEAD
 import { Input } from '@/components/ui/Input'
 import Textarea from '@/components/ui/Textarea'
 import { Button } from '@/components/ui/Button'
-=======
-import {Input} from '@/components/ui/Input'
-import Textarea from '@/components/ui/Textarea'
-import {Button} from '@/components/ui/Button'
->>>>>>> signup-signin-logic
 import { apiService } from '@/lib/api'
 import { ProductCreationRequest, ProductCreationResponse } from '@/types/product'
 
