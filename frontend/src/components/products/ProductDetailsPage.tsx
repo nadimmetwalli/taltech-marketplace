@@ -5,6 +5,11 @@ import { useRouter, useParams } from 'next/navigation'
 import { apiService } from '@/lib/api'
 import { ProductCreationResponse } from '@/types/product'
 import { Button } from '@/components/ui/Button'
+import { 
+  Heart, MessageCircle, Share2, MapPin, Clock, Shield, 
+  ChevronLeft, Loader2, ShoppingCart 
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface Props {
   productId: string;
