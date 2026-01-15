@@ -6,10 +6,12 @@ import { Input } from '@/components/ui/Input'
 import Textarea  from '@/components/ui/Textarea'
 import { Button } from '@/components/ui/Button'
 import { apiService } from '@/lib/api'
+import { useAuth } from '@/contexts/AuthContext'
 import { ProductCreationRequest } from '@/types/product'
 
 export default function CreateProductForm() {
   const router = useRouter()
+  const { user } = useAuth()
   const [formData, setFormData] = useState<ProductCreationRequest>({
     name: '',
     description: '',
@@ -35,8 +37,14 @@ export default function CreateProductForm() {
     setError('')
     setSuccessMessage('')
 
+    if (!user) {
+      setError('You must be logged in to create a product.')
+      setIsLoading(false)
+      return
+    }
+
     try {
-      await apiService.createProduct(formData)
+      await apiService.createProduct({ ...formData, userId: user.id })
       setSuccessMessage('Product created successfully!')
       setFormData({ name: '', description: '', price: 0 })
       setTimeout(() => router.push('/products'), 2000)
