@@ -16,6 +16,6 @@ export default function Page() {
         <ProductDetailsPage productId={productId} />
       </main>
       <Footer />
-    </div>
+    </div> 
   );
 }
