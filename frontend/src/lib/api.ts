@@ -11,6 +11,12 @@ import {
   ProductCreationResponse,
 } from '@/types/product'
 
+export interface Category {
+  id: number;
+  name: string;
+  icon?: string;
+}
+
 const API_BASE_URL = 'http://localhost:8081/api'
 
 class ApiService {
@@ -105,6 +111,12 @@ class ApiService {
     const res = await fetch(`${API_BASE_URL}/products/${productId}/orders`, { method: 'POST' })
     if (!res.ok) throw new Error(`Order failed: ${res.status}`)
     return res.json()
+  }
+
+  async getEnabledCategories(): Promise<Category[]> {
+    return this.request<Category[]>('/categories', {
+      method: 'GET'
+    });
   }
 }
 
