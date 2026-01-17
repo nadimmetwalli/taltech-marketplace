@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { CldUploadWidget } from 'next-cloudinary';
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/home/Footer";
 import { Button } from "@/components/ui/Button";
@@ -45,7 +46,7 @@ const handoverOptions = [
 const SellItem = () => {
     const router = useRouter();
     const {toast} = useToast();
-    const {user} = useAuth(); // We need this for the fix!
+    const {user} = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [step, setStep] = useState(1);
@@ -53,7 +54,7 @@ const SellItem = () => {
     const [isLoading, setIsLoading] = useState(false);
 
     const [formData, setFormData] = useState({
-        images: [] as string[],
+        images: [] as string[], // Store Cloudinary URLs directly
         title: "",
         category: "",
         condition: "",
@@ -78,21 +79,21 @@ const SellItem = () => {
         );
     }
 
-    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (!files || files.length === 0) return;
-        setIsUploading(true);
-        const newImageUrls = Array.from(files).map(file => URL.createObjectURL(file));
-        setFormData(prev => ({
-          ...prev,
-          images: [...prev.images, ...newImageUrls].slice(0, 5),
-        }));
-        setIsUploading(false);
-        if (fileInputRef.current) fileInputRef.current.value = '';
+    const handleCloudinaryUpload = (result: any) => {
+        if (result.event === 'success') {
+            const imageUrl = result.info.secure_url;
+            setFormData(prev => ({
+                ...prev,
+                images: [...prev.images, imageUrl].slice(0, 5)
+            }));
+        }
     };
 
     const removeImage = (index: number) => {
-        setFormData(prev => ({...prev, images: prev.images.filter((_, i) => i !== index)}));
+        setFormData(prev => ({
+            ...prev, 
+            images: prev.images.filter((_, i) => i !== index)
+        }));
     };
 
     const validateStep = (currentStep: number) => {
@@ -114,20 +115,23 @@ const SellItem = () => {
     const nextStep = () => validateStep(step) && setStep(prev => Math.min(prev + 1, 3));
     const prevStep = () => setStep(prev => Math.max(prev - 1, 1));
 
-    // --- THE MERGED HANDLE SUBMIT (WITH FIX) ---
     const handleSubmit = async () => {
         if (!validateStep(3)) return;
         setIsLoading(true);
 
         try {
+          // Use the first Cloudinary image URL
+          const permanentImageUrl = formData.images.length > 0 ? formData.images[0] : "";
+
+          // Send to Java Backend
           await apiService.createProduct({
             name: formData.title,
             description: formData.description,
             price: parseFloat(formData.price),
-            imageUrl: formData.images.length > 0 ? formData.images[0] : undefined,
+            imageUrl: permanentImageUrl,
             condition: formData.condition,
             handoverOption: formData.handover,
-            userId: user.id // THE FIX: Sending your ID to the backend
+            userId: user.id 
           });
 
           toast({
@@ -135,12 +139,12 @@ const SellItem = () => {
             description: "Sinu ese on nüüd turul nähtav.",
           });
           
-          // Redirect to My Store instead of the ugly list
           router.push("/my-store");
         } catch (error: unknown) {
+          console.error("Error creating listing:", error);
           toast({
             title: "Viga",
-            description: "Toote loomine ebaõnnestus. Kontrolli ühendust.",
+            description: "Toote loomine ebaõnnestus. Kontrolli ühendust Supabase'iga.",
             variant: "destructive",
           });
         } finally {
@@ -149,126 +153,140 @@ const SellItem = () => {
     };
 
     return (
-    <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <main className="flex-1 container py-8 max-w-2xl mx-auto">
-            <h1 className="font-poppins text-3xl font-bold text-foreground mb-2">Pane ese müüki</h1>
-            <p className="text-muted-foreground mb-8">Pane oma ese müüki 3 lihtsa sammuga.</p>
+        <div className="min-h-screen flex flex-col bg-background">
+            <Navbar />
+            <main className="flex-1 container py-8 max-w-2xl mx-auto">
+                <h1 className="font-poppins text-3xl font-bold text-foreground mb-2">Pane ese müüki</h1>
+                <p className="text-muted-foreground mb-8">Pane oma ese müüki 3 lihtsa sammuga.</p>
 
-            <div className="flex items-center gap-2 mb-8">
-              {[1,2,3].map((num) => (
-                <div key={num} className="flex items-center gap-2 flex-1">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
-                      step >= num ? 'bg-cherry text-white' : 'bg-secondary text-muted-foreground'}`}>
-                        {step > num ? <Check className="h-4 w-4" /> : num}
-                  </div>
-                  {num < 3 && <div className={`flex-1 h-1 rounded-full ${step > num ? 'bg-cherry' : 'bg-secondary'}`} />}
-                </div>
-              ))}
-            </div>
-
-            <div className="bg-card rounded-3xl border border-border p-8 shadow-card">
-              {step === 1 && (
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="font-poppins text-xl font-semibold mb-2">Lisa Pildid</h2>
-                    <p className="text-sm text-muted-foreground">Head fotod aitavad sinu esemel kiiremini müüa. Lisa kuni 5 pilti.</p>
-                  </div>
-                  <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
-                  <div className="grid grid-cols-3 gap-4">
-                    {formData.images.map((image, index) => (
-                      <div key={index} className="relative aspect-square rounded-2xl overflow-hidden bg-secondary">
-                        <img src={image} alt="" className="w-full h-full object-cover"/>
-                        <button onClick={() => removeImage(index)} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-background/90 flex items-center justify-center hover:bg-background" type="button">
-                          <X className="h-3 w-3"/>
-                        </button>
+                <div className="flex items-center gap-2 mb-8">
+                  {[1,2,3].map((num) => (
+                    <div key={num} className="flex items-center gap-2 flex-1">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
+                          step >= num ? 'bg-cherry text-white' : 'bg-secondary text-muted-foreground'}`}>
+                            {step > num ? <Check className="h-4 w-4" /> : num}
                       </div>
-                    ))}
-                    {formData.images.length < 5 && (
-                      <button onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="aspect-square rounded-2xl border-2 border-dashed border-border hover:border-cherry/50 flex flex-col items-center justify-center gap-2 transition-colors" type="button">
-                        {isUploading ? <Loader2 className="h-8 w-8 text-muted-foreground animate-spin"/> : (
-                          <><ImagePlus className="h-8 w-8 text-muted-foreground"/><span className="text-xs text-muted-foreground">Lisa Pilt</span></>
-                        )}
-                      </button>
-                    )}
-                  </div>
-                  {errors.images && <p className="text-sm text-destructive">{errors.images}</p>}
-                </div>
-              )}
-
-              {step === 2 && (
-                <div className="space-y-6">
-                  <h2 className="font-poppins text-xl font-semibold mb-2">Toote üksikasjad</h2>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="title">Pealkiri *</Label>
-                      <Input id="title" placeholder="nt., MacBook Pro 2021 M1" value={formData.title} onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))} />
-                      {errors.title && <p className="text-sm text-destructive">{errors.title}</p>}
+                      {num < 3 && <div className={`flex-1 h-1 rounded-full ${step > num ? 'bg-cherry' : 'bg-secondary'}`} />}
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Kategooria *</Label>
-                        <Select value={formData.category} onValueChange={(v) => setFormData(prev => ({ ...prev, category: v }))}>
-                          <SelectTrigger><SelectValue placeholder="Vali" /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="electronics">Elektroonika</SelectItem>
-                            <SelectItem value="books">Raamatud</SelectItem>
-                            <SelectItem value="clothing">Riided</SelectItem>
-                          </SelectContent>
-                        </Select>
+                  ))}
+                </div>
+
+                <div className="bg-card rounded-3xl border border-border p-8 shadow-card">
+                  {step === 1 && (
+                    <div className="space-y-6">
+                      <div>
+                        <h2 className="font-poppins text-xl font-semibold mb-2">Lisa Pildid</h2>
+                        <p className="text-sm text-muted-foreground">Head fotod aitavad sinu esemel kiiremini müüa. Lisa kuni 5 pilti.</p>
                       </div>
-                      <div className="space-y-2">
-                          <Label>Seisukord *</Label>
-                          <Select value={formData.condition} onValueChange={(v) => setFormData(prev => ({ ...prev, condition: v }))}>
-                            <SelectTrigger><SelectValue placeholder="Vali"/></SelectTrigger>
+                      <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={() => {}} className="hidden" />
+                      <div className="grid grid-cols-3 gap-4">
+                        {formData.images.map((image, index) => (
+                          <div key={index} className="relative aspect-square rounded-2xl overflow-hidden bg-secondary">
+                            <img src={image} alt="" className="w-full h-full object-cover"/>
+                            <button onClick={() => removeImage(index)} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-background/90 flex items-center justify-center hover:bg-background" type="button">
+                              <X className="h-3 w-3"/>
+                            </button>
+                          </div>
+                        ))}
+                        {formData.images.length < 5 && (
+                          <CldUploadWidget
+                            uploadPreset="taltech_marketplace"
+                            onSuccess={handleCloudinaryUpload}
+                            options={{
+                              maxFiles: 5,
+                              resourceType: "auto"
+                            }}
+                          >
+                            {({ open }) => (
+                              <button 
+                                onClick={() => open()}
+                                className="aspect-square rounded-2xl border-2 border-dashed border-border hover:border-cherry/50 flex flex-col items-center justify-center gap-2 transition-colors" 
+                                type="button"
+                              >
+                                <ImagePlus className="h-8 w-8 text-muted-foreground"/>
+                                <span className="text-xs text-muted-foreground">Lisa Pilt</span>
+                              </button>
+                            )}
+                          </CldUploadWidget>
+                        )}
+                      </div>
+                      {errors.images && <p className="text-sm text-destructive">{errors.images}</p>}
+                    </div>
+                  )}
+
+                  {step === 2 && (
+                    <div className="space-y-6">
+                      <h2 className="font-poppins text-xl font-semibold mb-2">Toote üksikasjad</h2>
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="title">Pealkiri *</Label>
+                          <Input id="title" placeholder="nt., MacBook Pro 2021 M1" value={formData.title} onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))} />
+                          {errors.title && <p className="text-sm text-destructive">{errors.title}</p>}
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>Kategooria *</Label>
+                            <Select value={formData.category} onValueChange={(v) => setFormData(prev => ({ ...prev, category: v }))}>
+                              <SelectTrigger><SelectValue placeholder="Vali" /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="electronics">Elektroonika</SelectItem>
+                                <SelectItem value="books">Raamatud</SelectItem>
+                                <SelectItem value="clothing">Riided</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                              <Label>Seisukord *</Label>
+                              <Select value={formData.condition} onValueChange={(v) => setFormData(prev => ({ ...prev, condition: v }))}>
+                                <SelectTrigger><SelectValue placeholder="Vali"/></SelectTrigger>
+                                <SelectContent>
+                                  {conditions.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="description">Kirjeldus</Label>
+                          <Textarea id="description" placeholder="Kirjelda oma eset..." rows={5} value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {step === 3 && (
+                    <div className="space-y-6">
+                      <h2 className="font-poppins text-xl font-semibold mb-2">Määra hind</h2>
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="price">Hind (€)</Label>
+                          <Input id="price" type="number" value={formData.price} onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))} className="text-2xl font-bold h-14" />
+                          {errors.price && <p className="text-sm text-destructive">{errors.price}</p>}
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Üleandmise viis *</Label>
+                          <Select value={formData.handover} onValueChange={(v) => setFormData(prev => ({ ...prev, handover: v }))}>
+                            <SelectTrigger><SelectValue placeholder="Vali kohtumispaik"/></SelectTrigger>
                             <SelectContent>
-                              {conditions.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                              {handoverOptions.map((opt) => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
                             </SelectContent>
                           </Select>
+                        </div>
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="description">Kirjeldus</Label>
-                      <Textarea id="description" placeholder="Kirjelda oma eset..." rows={5} value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} />
-                    </div>
+                  )}
+
+                  <div className="flex justify-between mt-8 pt-6 border-t border-border">
+                    {step > 1 ? <Button variant="ghost" onClick={prevStep} className="gap-2"><ArrowLeft className="h-4 w-4" /> Tagasi</Button> : <div />}
+                    {step < 3 ? <Button variant="cherry" onClick={nextStep} className="gap-2">Järgmine <ArrowRight className="h-4 w-4" /></Button> : (
+                      <Button variant="cherry" onClick={handleSubmit} disabled={isLoading} className="gap-2">
+                        {isLoading ? "Avaldamine..." : "Avalda kuulutus"} <Check className="h-4 w-4" />
+                      </Button>
+                    )}
                   </div>
                 </div>
-              )}
-
-              {step === 3 && (
-                <div className="space-y-6">
-                  <h2 className="font-poppins text-xl font-semibold mb-2">Määra hind</h2>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="price">Hind (€)</Label>
-                      <Input id="price" type="number" value={formData.price} onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))} className="text-2xl font-bold h-14" />
-                      {errors.price && <p className="text-sm text-destructive">{errors.price}</p>}
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Üleandmise viis *</Label>
-                      <Select value={formData.handover} onValueChange={(v) => setFormData(prev => ({ ...prev, handover: v }))}>
-                        <SelectTrigger><SelectValue placeholder="Vali kohtumispaik"/></SelectTrigger>
-                        <SelectContent>
-                          {handoverOptions.map((opt) => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex justify-between mt-8 pt-6 border-t border-border">
-                {step > 1 ? <Button variant="ghost" onClick={prevStep} className="gap-2"><ArrowLeft className="h-4 w-4" /> Tagasi</Button> : <div />}
-                {step < 3 ? <Button variant="cherry" onClick={nextStep} className="gap-2">Järgmine <ArrowRight className="h-4 w-4" /></Button> : (
-                  <Button variant="cherry" onClick={handleSubmit} disabled={isLoading} className="gap-2">
-                    {isLoading ? "Avaldamine..." : "Avalda kuulutus"} <Check className="h-4 w-4" />
-                  </Button>
-                )}
-              </div>
-            </div>
-        </main>
-        <Footer />
-    </div>
+            </main>
+            <Footer />
+        </div>
     );
 };
 
