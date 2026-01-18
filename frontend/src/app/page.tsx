@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/home/Footer";
 import HeroSection from "@/components/home/HeroSection";
+import CategoriesSection from "@/components/home/CategoriesSection";
+import TrustBar from "@/components/home/TrustBar";
 import { HomeSidebar } from "@/components/home/HomeSidebar";
 import ProductCard from "@/components/products/ProductCard";
 import { apiService } from "@/lib/api";
@@ -48,8 +50,10 @@ export default function Home() {
               {/* Hero Section aligned with sidebar */}
               <HeroSection />
 
+              <CategoriesSection />
+
               <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 mt-8">
                   <LayoutGrid className="h-5 w-5 text-cherry" />
                   <h2 className="font-poppins text-2xl font-bold text-foreground">
                     Värsked kuulutused
@@ -80,11 +84,15 @@ export default function Home() {
                   ))}
                 </div>
               )}
+
+              {/* Trust bar sits in the content column */}
+              <div className="mt-12">
+                <TrustBar />
+              </div>
             </div>
           </div>
         </div>
       </main>
-
       <Footer />
     </div>
   );

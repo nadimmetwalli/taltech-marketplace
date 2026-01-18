@@ -16,7 +16,10 @@ import {
   Sofa,
   Briefcase,
   Shirt,
-  Dumbbell,
+  Watch,
+  Volleyball,
+  Bike,
+  MoreHorizontal,
   LogIn
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -27,21 +30,25 @@ interface Category {
 }
 
 const categoryIcons: Record<string, React.ReactNode> = {
-  books: <BookOpen className="h-4 w-4" />,
-  electronics: <Laptop className="h-4 w-4" />,
-  home: <Sofa className="h-4 w-4" />,
-  clothing: <Shirt className="h-4 w-4" />,
-  sports: <Dumbbell className="h-4 w-4" />,
+  // Matches names from CategoriesSection
+  'tehnika': <Laptop className="h-4 w-4" />,
+  'riided': <Shirt className="h-4 w-4" />,
+  'aksessuaarid': <Watch className="h-4 w-4" />,
+  'sport & vaba aeg': <Volleyball className="h-4 w-4" />,
+  'transport': <Bike className="h-4 w-4" />,
+  'konspektid': <BookOpen className="h-4 w-4" />,
+  'mööbel': <Sofa className="h-4 w-4" />,
+  'muu': <MoreHorizontal className="h-4 w-4" />,
 };
 
 export function HomeSidebar({ className }: { className?: string }) {
   const { user } = useAuth();
   const [categories] = useState<Category[]>([
-    { id: 1, name: 'Elektroonika' },
-    { id: 2, name: 'Raamatud' },
-    { id: 3, name: 'Riided' },
-    { id: 4, name: 'Kodu' },
-    { id: 5, name: 'Sport' },
+    { id: 1, name: 'Tehnika' },
+    { id: 2, name: 'Riided' },
+    { id: 3, name: 'Aksessuaarid' },
+    { id: 4, name: 'Sport & Vaba aeg' },
+    { id: 5, name: 'Konspektid' },
   ]);
 
   return (
