@@ -54,7 +54,6 @@ export function FilterSidebar({ filters, onChange }: FilterSidebarProps) {
         </div>
       </div>
 
-      {/* Price Range -> Hinnavahemik */}
       <div className="space-y-4">
         <Label className="text-sm font-medium">Hinnavahemik</Label>
         <Slider

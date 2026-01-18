@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Lock, ArrowRight } from "lucide-react";
 import type { LoginRequest, LoginResponse } from "@/types/auth"; 
+import { useAuth } from "@/contexts/AuthContext";
 
 const Login = () => {
     const [email, setEmail] = useState("");
@@ -19,6 +20,7 @@ const Login = () => {
 
     const { toast } = useToast();
     const router = useRouter();
+    const { login } = useAuth();
 
     const validateEmail = (email : string) => {
         return email.toLowerCase().endsWith("@taltech.ee");
@@ -62,9 +64,8 @@ const Login = () => {
                 throw new Error(data.message || "Invalid credentials");
             }
 
-            //If Success
-            //1. store the user info in the browser's longterm memory
-            localStorage.setItem("user", JSON.stringify(data.user));
+            // If success: update AuthContext to re-render Navbar immediately
+            login(data);
 
             //2. show a success message
             toast({

@@ -70,8 +70,8 @@ export default function Home() {
 
             {/* Section header with View all link */}
             <div className="mt-6 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Fresh listings</h2>
-              <a href="/products" className="text-sm text-cherry hover:underline">View all</a>
+              <h2 className="text-lg font-semibold">Värsked kuulutused</h2>
+              <a href="/products" className="text-sm text-cherry hover:underline">Vaata kõik</a>
             </div>
 
             {/* Product grid */}
