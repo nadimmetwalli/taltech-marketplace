@@ -26,6 +26,9 @@ public class Product {
     private String imageUrl;
     private LocalDateTime createdAt;
 
+    @Column(name="category")
+    private String category;
+
     /**
      * This links the product to a specific user (the owner).
      * Many products can belong to one user.
