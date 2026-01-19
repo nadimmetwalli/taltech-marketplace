@@ -16,10 +16,11 @@ export default function RegistrationForm() {
     const {toast} = useToast();
 
     const [formData, setFormData] = useState<UserRegistrationRequest>({
-        firstName: '',
-        lastName: '',
-        email: '',
-        password: ''
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
     });
 
     const [isLoading, setIsLoading] = useState(false);
@@ -33,6 +34,11 @@ export default function RegistrationForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
+
+        if (formData.password !== formData.confirmPassword) {
+            setError("Paroolid ei ühti");
+            return;
+        }
 
         //Validation logic
         if (!formData.firstName.trim() || !formData.lastName.trim()) {
@@ -49,7 +55,13 @@ export default function RegistrationForm() {
 
         try {
             //Calling my backend service
-            await apiService.registerUser(formData);
+            await apiService.registerUser({
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                email: formData.email,
+                password: formData.password,
+            });
+
 
             setSuccess(true);
             toast({
