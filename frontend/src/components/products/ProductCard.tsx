@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Clock } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Clock, Heart } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Product } from "@/types/product";
+import { apiService } from "@/lib/api";
 
 const conditionLabels: Record<string, string> = {
   new: "Uus",
@@ -14,6 +16,52 @@ const conditionLabels: Record<string, string> = {
 };
 
 export default function ProductCard({ product }: { product: Product }) {
+  const [isLiked, setIsLiked] = useState(false);
+  const [isLiking, setIsLiking] = useState(false);
+  const [likedOrderId, setLikedOrderId] = useState<number | null>(null);
+
+  // Check if this product is already liked
+  useEffect(() => {
+    const checkIfLiked = async () => {
+      try {
+        const orders = await apiService.getOrders();
+        const likedOrder = orders.find((order: { productId: number; id: number }) => order.productId === product.id);
+        if (likedOrder) {
+          setIsLiked(true);
+          setLikedOrderId(likedOrder.id);
+        }
+      } catch {
+        // If not logged in or error, just ignore
+      }
+    };
+    checkIfLiked();
+  }, [product.id]);
+
+  const handleLike = async (e: React.MouseEvent) => {
+    e.preventDefault(); // Prevent navigation to product page
+    e.stopPropagation();
+    if (isLiking) return;
+    
+    setIsLiking(true);
+    try {
+      if (isLiked && likedOrderId) {
+        // Unlike - delete the order
+        await apiService.deleteOrder(likedOrderId);
+        setIsLiked(false);
+        setLikedOrderId(null);
+      } else {
+        // Like - create order
+        const order = await apiService.createQuickOrder(product.id);
+        setIsLiked(true);
+        setLikedOrderId(order.id);
+      }
+    } catch (error) {
+      console.error("Failed to toggle like", error);
+    } finally {
+      setIsLiking(false);
+    }
+  };
+
   return (
     <Link href={`/products/${product.id}`} className="group">
       <div className="bg-card rounded-3xl overflow-hidden border border-border shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col">
@@ -36,6 +84,18 @@ export default function ProductCard({ product }: { product: Product }) {
               {product.condition ? conditionLabels[product.condition] : "Kasutatud"}
             </span>
           </div>
+
+          {/* Heart/Like Button */}
+          <button
+            onClick={handleLike}
+            className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer ${
+              isLiked 
+                ? 'bg-cherry text-white' 
+                : 'bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-cherry hover:bg-background border border-border'
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${isLiked ? 'fill-white' : ''}`} />
+          </button>
         </div>
 
         {/* Product Info */}

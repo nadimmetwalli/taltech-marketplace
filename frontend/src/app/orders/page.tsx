@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { apiService } from '@/lib/api'
 import type { OrderResponse } from '@/types/order'
 import { PinkHover } from '@/components/ui/PinkHover'
+import Navbar from '@/components/layout/Navbar'
 
 export default function LikedItemsPage() {
   const [likedItems, setLikedItems] = useState<OrderResponse[]>([])
@@ -56,30 +57,7 @@ export default function LikedItemsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="sticky top-0 z-10 bg-white border-b border-gray-100">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button 
-              onClick={() => router.back()} 
-              className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
-            >
-              <svg className="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <h1 className="text-lg font-medium text-gray-900">Meeldivad tooted</h1>
-          </div>
-          <button 
-            onClick={loadLikedItems} 
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
-            title="Värskenda"
-          >
-            <svg className="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          </button>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Main content */}
       <main className="max-w-6xl mx-auto px-4 py-6">
@@ -93,7 +71,7 @@ export default function LikedItemsPage() {
 
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#e4067e]"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cherry"></div>
           </div>
         ) : likedItems.length === 0 ? (
           <div className="text-center py-12">
@@ -105,7 +83,7 @@ export default function LikedItemsPage() {
             <p className="text-gray-500">Sul pole veel meeldivaid tooteid.</p>
             <button 
               onClick={() => router.push('/products')}
-              className="mt-4 text-[#e4067e] font-medium hover:underline cursor-pointer"
+              className="mt-4 text-cherry font-medium hover:underline cursor-pointer"
             >
               Sirvi tooteid →
             </button>
@@ -133,7 +111,7 @@ export default function LikedItemsPage() {
                       className="absolute top-2 right-2 p-2 bg-white/90 hover:bg-white rounded-full transition-colors cursor-pointer shadow-sm"
                       title="Eemalda lemmikutest"
                     >
-                      <svg className="w-5 h-5 text-[#e4067e]" fill="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-cherry" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
                       </svg>
                     </button>
@@ -165,7 +143,7 @@ export default function LikedItemsPage() {
                     </button>
                     <button
                       onClick={() => buyNow(item)}
-                      className="flex-1 py-2.5 text-xs font-medium text-white bg-[#e4067e] hover:bg-[#c9056e] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 py-2.5 text-xs font-medium text-white bg-cherry hover:bg-cherry/90 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -182,13 +160,13 @@ export default function LikedItemsPage() {
 
       {/* Floating add product button */}
       <button
-        onClick={() => router.push('/products/create')}
-        className="fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 px-5 py-3 bg-[#e4067e] hover:bg-[#c9056e] text-white font-medium rounded-full shadow-lg hover:shadow-xl transition-all cursor-pointer z-20"
+        onClick={() => router.push('/products')}
+        className="fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 px-5 py-3 bg-cherry hover:bg-cherry/90 text-white font-medium rounded-full shadow-lg hover:shadow-xl transition-all cursor-pointer z-20"
       >
         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        Lisa toode
+        Leia veel midagi
       </button>
     </div>
   )

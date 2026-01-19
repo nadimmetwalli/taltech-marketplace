@@ -67,7 +67,7 @@ const NavbarContent = () => {
           {user && (
             <>
               {/*This only appears if logged in*/}
-              <Link href="/wishlist" className="hidden sm:flex">
+              <Link href="/orders" className="hidden sm:flex">
                 <Button variant="ghost" size="icon" className="relative">
                   <Heart className="h-5 w-5"/>
                 </Button>
