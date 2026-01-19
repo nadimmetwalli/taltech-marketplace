@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
-import Image from "next/image";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   DropdownMenu,
@@ -15,9 +14,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import taltechLogo from '@/assets/taltech-logo.png'
 
-const Navbar = () => {
+const NavbarContent = () => {
   const {user, logout} = useAuth();
   const router = useRouter();
   const params = useSearchParams();
@@ -146,6 +144,23 @@ const Navbar = () => {
         </div>
       </div>
     </header>
+  );
+}
+
+const Navbar = () => {
+  return (
+    <Suspense fallback={
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <div className="container flex h-16 items-center justify-between gap-7">
+          <Link href="/" className="flex items-center gap-2 px-10 font-poppins font-bold text-xl">
+            <span className="text-cherry">TalTech</span>
+            <span className="text-cherry">Marketplace</span>
+          </Link>
+        </div>
+      </header>
+    }>
+      <NavbarContent />
+    </Suspense>
   );
 }
 

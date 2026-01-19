@@ -16,7 +16,7 @@ export default function ProductList() {
 
   useEffect(() => {
     apiService.getProducts()
-      .then(setProducts)
+      .then((data) => setProducts(data as Product[]))
       .catch(() => setError('Failed to load products.'))
       .finally(() => setLoading(false))
   }, [])

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, Suspense } from 'react'
 import type { ProductCreationResponse } from '@/types/product'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { apiService } from '@/lib/api'
@@ -22,7 +22,7 @@ const BankBadge = ({ name, color, textColor = 'white' }: { name: string; color: 
   </div>
 )
 
-export default function ClientConfirm() {
+function ClientConfirmContent() {
   const search = useSearchParams()
   const router = useRouter()
   const productId = Number(search.get('productId') ?? 0)
@@ -34,7 +34,6 @@ export default function ClientConfirm() {
   const [payment, setPayment] = useState<'yaga' | 'pangalink'>('pangalink')
   const [showPromoInput, setShowPromoInput] = useState(false)
   const [promoCode, setPromoCode] = useState('')
-  const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
 
   useEffect(() => {
@@ -68,19 +67,6 @@ export default function ClientConfirm() {
   }, [shipping])
   
   const total = useMemo(() => subtotal + shippingCost, [subtotal, shippingCost])
-
-  async function confirmOrder() {
-    if (!productId) return
-    setLoading(true); setMsg(null)
-    try {
-      await apiService.createQuickOrder(productId)
-      setMsg({ type: 'ok', text: `Tellimus esitatud: ${product?.name ?? ''} x${qty}.` })
-      setTimeout(() => router.push('/orders'), 1000)
-    } catch (e) {
-      const message = e instanceof Error ? e.message : 'Tellimuse esitamine ebaõnnestus'
-      setMsg({ type: 'err', text: message })
-    } finally { setLoading(false) }
-  }
 
   const shippingOptions = [
     { id: 'omniva' as const, name: 'Omniva', price: 2.95, brand: 'omniva' },
@@ -124,6 +110,7 @@ export default function ClientConfirm() {
         <section className="flex flex-col items-center text-center mb-10">
           <div className="w-40 h-40 rounded-xl bg-gray-100 overflow-hidden mb-4">
             {product && 'image' in product && product.image ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
               <img src={product.image as string} alt={product.name} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-4xl text-gray-400 font-medium">
@@ -325,5 +312,17 @@ export default function ClientConfirm() {
         </section>
       </main>
     </div>
+  )
+}
+
+export default function ClientConfirm() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-sm text-gray-500">Laadin…</div>
+      </div>
+    }>
+      <ClientConfirmContent />
+    </Suspense>
   )
 }

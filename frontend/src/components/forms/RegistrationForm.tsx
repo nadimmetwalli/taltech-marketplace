@@ -56,7 +56,7 @@ export default function RegistrationForm() {
                 title: "Konto loomine õnnestus!",
                 description: "Tere tulemast TalTechi MarketPlace’i."
             });
-        } catch (err: unknown) {
+        } catch {
             setError("Registreerimine ebaõnnestus. E-post võib olla juba kasutusel");
         } finally {
             setIsLoading(false);

@@ -1,10 +1,10 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 
-const HeroSection = () => {
+const HeroSectionContent = () => {
   const router = useRouter();
   const params = useSearchParams();
   const [query, setQuery] = useState("");
@@ -78,6 +78,22 @@ const HeroSection = () => {
         </div>
       </div>
     </section>
+  );
+}
+
+const HeroSection = () => {
+  return (
+    <Suspense fallback={
+      <section className="relative overflow-hidden bg-gradient-to-b from-cherry-light to-background py-16 md:py-24">
+        <div className="container relative mx-auto z-10">
+          <div className="max-w-2xl mx-auto text-center animate-fade-in">
+            <div className="text-sm text-muted-foreground">Laadin…</div>
+          </div>
+        </div>
+      </section>
+    }>
+      <HeroSectionContent />
+    </Suspense>
   );
 }
 

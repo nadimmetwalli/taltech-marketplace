@@ -6,7 +6,6 @@ import {
 } from '@/types/auth'
 
 import {
-  Product,
   ProductCreationRequest,
   ProductCreationResponse,
 } from '@/types/product'

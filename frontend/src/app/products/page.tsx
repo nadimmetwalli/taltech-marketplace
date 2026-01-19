@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/use-debounce";
 import Navbar from "@/components/layout/Navbar";
@@ -14,7 +14,7 @@ import { FilterSidebar } from "@/components/products/FilterSidebar";
 
 type SortBy = "newest" | "price-low" | "price-high" | "popular" | string;
 
-export default function ProductsIndex() {
+function ProductsIndexContent() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
@@ -148,5 +148,22 @@ export default function ProductsIndex() {
       </main>
       <Footer />
     </div>
+  );
+}
+export default function ProductsIndex() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navbar />
+        <main className="flex-1 container py-6 max-w-7xl mx-auto px-4">
+          <div className="flex items-center justify-center py-16">
+            <Loader2 className="h-8 w-8 animate-spin text-cherry" />
+          </div>
+        </main>
+        <Footer />
+      </div>
+    }>
+      <ProductsIndexContent />
+    </Suspense>
   );
 }

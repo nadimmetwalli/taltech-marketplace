@@ -56,7 +56,7 @@ export default function MyStore() {
       await apiService.deleteProduct(id);
       setListings(prev => prev.filter(p => p.id !== id));
       toast({ title: "Kuulutus kustutatud.", description: "Ese on eemaldatud." });
-    } catch (error) {
+    } catch {
       toast({ title: "Error", description: "Delete failed.", variant: "destructive" });
     }
   };
@@ -123,6 +123,7 @@ export default function MyStore() {
               <article key={item.id} className="bg-card rounded-3xl overflow-hidden border border-border shadow-sm hover:shadow-md transition-all">
                 <div className="relative aspect-square bg-secondary">
                   {item.imageUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-muted-foreground italic">No Image</div>

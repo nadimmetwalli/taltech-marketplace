@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Shield, Clock, MapPin } from "lucide-react";
+import { Clock } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Product } from "@/types/product";
 
@@ -20,6 +20,7 @@ export default function ProductCard({ product }: { product: Product }) {
         {/* Product Image */}
         <div className="relative aspect-square bg-secondary overflow-hidden">
           {product.imageUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
             <img 
               src={product.imageUrl} 
               alt={product.name} 

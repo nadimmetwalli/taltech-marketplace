@@ -24,8 +24,7 @@ import {
   ArrowRight, 
   ArrowLeft, 
   Check,
-  X,
-  Loader2
+  X
 } from "lucide-react";
 
 const conditions = [
@@ -50,7 +49,6 @@ const SellItem = () => {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [step, setStep] = useState(1);
-    const [isUploading, setIsUploading] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     const [formData, setFormData] = useState({
@@ -79,9 +77,10 @@ const SellItem = () => {
         );
     }
 
-    const handleCloudinaryUpload = (result: any) => {
-        if (result.event === 'success') {
-            const imageUrl = result.info.secure_url;
+    const handleCloudinaryUpload = (result: unknown) => {
+        const r = result as { event?: string; info?: { secure_url?: string } };
+        if (r.event === 'success' && r.info?.secure_url) {
+            const imageUrl = r.info.secure_url;
             setFormData(prev => ({
                 ...prev,
                 images: [...prev.images, imageUrl].slice(0, 5)
@@ -182,6 +181,7 @@ const SellItem = () => {
                       <div className="grid grid-cols-3 gap-4">
                         {formData.images.map((image, index) => (
                           <div key={index} className="relative aspect-square rounded-2xl overflow-hidden bg-secondary">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={image} alt="" className="w-full h-full object-cover"/>
                             <button onClick={() => removeImage(index)} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-background/90 flex items-center justify-center hover:bg-background" type="button">
                               <X className="h-3 w-3"/>

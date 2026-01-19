@@ -5,12 +5,9 @@ import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { 
   Home, 
-  Search, 
-  Heart, 
   MessageCircle, 
   Store, 
   PlusCircle, 
-  User,
   BookOpen,
   Laptop,
   Sofa,

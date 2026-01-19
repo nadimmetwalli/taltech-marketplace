@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from 'react'
-import { useRouter, useParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { apiService } from '@/lib/api'
-import { ProductCreationResponse, Product } from '@/types/product'
+import { Product } from '@/types/product'
 import { Button } from '@/components/ui/Button'
 import { 
   Heart, MessageCircle, Share2, MapPin, Clock, Shield, 
@@ -88,6 +88,7 @@ export default function ProductDetailsPage({productId}: Props) {
         <div className="space-y-4">
           <div className="relative aspect-[4/3] bg-secondary rounded-3xl overflow-hidden shadow-sm">
             {product.imageUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
               <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-muted-foreground italic bg-muted">Pilt puudub</div>
