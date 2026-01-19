@@ -211,6 +211,32 @@ backend/src/main/resources/db/changelog/
 └── 001-create-users-table.yaml
 ```
 
+### Using a shared database (team-wide)
+
+To make the project use a shared (synced) PostgreSQL instance instead of each developer's local DB, follow these steps:
+
+1. Obtain shared DB credentials from the team (host, port, database name, username, password).
+2. Copy `.env.example` to `.env` in the repo root and fill in the shared credentials (DO NOT commit `.env`). Example contents:
+
+```
+SPRING_DATASOURCE_URL=jdbc:postgresql://SHARED_DB_HOST:5432/taltech_marketplace
+SPRING_DATASOURCE_USERNAME=shared_user
+SPRING_DATASOURCE_PASSWORD=shared_password
+
+NEXT_PUBLIC_API_URL=http://localhost:8081/api
+```
+
+3. Start services (docker-compose will pass env vars to backend):
+
+```bash
+docker compose up -d
+```
+
+4. Alternatively, run backend locally with the same env vars exported before starting Gradle.
+
+Security note: share real credentials only via a secure channel (1Password, Vault, private Slack channel); never commit them to git.
+
+
 ### Resetting the Database
 
 If you need to reset the database:
