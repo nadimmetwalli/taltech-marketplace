@@ -13,3 +13,7 @@ databaseChangeLog:
       file: db/changelog/006-link-user-to-products.yaml
   - include:
       file: db/changelog/007-add-details-to-products.yaml
+  - include:
+      file: db/changelog/008-add-category-to-products.yaml
+  - include:
+      file: db/changelog/009-modify-category-type.yaml

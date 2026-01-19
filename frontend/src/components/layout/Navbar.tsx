@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import Image from "next/image";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,14 +20,19 @@ import taltechLogo from '@/assets/taltech-logo.png'
 const Navbar = () => {
   const {user, logout} = useAuth();
   const router = useRouter();
+  const params = useSearchParams();
   const [search, setSearch] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (search.trim()) {
-      //Directs to browse page with search query
-      router.push(`/products?search=${encodeURIComponent(search.trim())}`);
-    }
+    const q = search.trim();
+    const category = params.get("category");
+    const target = q
+      ? `/?q=${encodeURIComponent(q)}${category ? `&category=${encodeURIComponent(category)}` : ""}`
+      : category
+        ? `/?category=${encodeURIComponent(category)}`
+        : "/";
+    router.push(target);
   };
 
   const handleSellClick = (e: React.MouseEvent) => {

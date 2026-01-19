@@ -1,7 +1,13 @@
+"use client";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 
 const HeroSection = () => {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [query, setQuery] = useState("");
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-cherry-light to-background py-16 md:py-24">
@@ -30,13 +36,28 @@ const HeroSection = () => {
           </p>
 
           {/* Search bar */}
-          <div className="relative max-w-xl mx-auto">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = query.trim();
+              const category = params.get("category");
+              const target = q
+                ? `/?q=${encodeURIComponent(q)}${category ? `&category=${encodeURIComponent(category)}` : ""}`
+                : category
+                  ? `/?category=${encodeURIComponent(category)}`
+                  : "/";
+              router.push(target);
+            }}
+            className="relative max-w-xl mx-auto"
+          >
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"/>
             <Input
               placeholder="Mida sa otsid?"
               className="pl-12 h-14 text-base shadow-card bg-background"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
             />
-          </div>
+          </form>
           {/* Popular searches */}
           <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
             <span className="text-sm text-muted-foreground">Populaarne</span>
@@ -44,6 +65,11 @@ const HeroSection = () => {
               <button
                 key={term}
                 className="px-3 py-1.5 text-sm rounded-full bg-background border border-border hover:border-cherry hover:text-cherry transition-colors"
+                onClick={() => {
+                  const category = params.get("category");
+                  const target = `/?q=${encodeURIComponent(term)}${category ? `&category=${encodeURIComponent(category)}` : ""}`;
+                  router.push(target);
+                }}
                 >
                   {term}
               </button>

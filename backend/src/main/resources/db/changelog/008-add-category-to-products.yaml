@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-add-category-to-products
+      author: nadim
+      changes:
+        - addColumn:
+            tableName: products
+            columns:
+              - column:
+                  name: category
+                  type: varchar(255)
+                  remarks: Product category (e.g., Tehnika, Riided)

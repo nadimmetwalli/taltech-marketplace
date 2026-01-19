@@ -48,11 +48,23 @@ public class ProductController {
         }
     }
 
-    /** Get all products as response DTOs. */
+    /** Get all products as response DTOs with optional filters. */
     @GetMapping
-    public ResponseEntity<List<ProductCreationResponse>> getAllProducts() {
-        List<ProductCreationResponse> response = productService.getAllProducts();
-        return ResponseEntity.ok(response);
+    public ResponseEntity<List<ProductCreationResponse>> getAllProducts(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) java.math.BigDecimal minPrice,
+            @RequestParam(required = false) java.math.BigDecimal maxPrice) {
+
+        boolean hasQ = q != null && !q.isBlank();
+        boolean hasCategory = category != null && !category.isBlank();
+        boolean hasMin = minPrice != null;
+        boolean hasMax = maxPrice != null;
+
+        if (hasQ || hasCategory || hasMin || hasMax) {
+            return ResponseEntity.ok(productService.searchProducts(q, category, minPrice, maxPrice));
+        }
+        return ResponseEntity.ok(productService.getAllProducts());
     }
 
     /** Delete a product by its ID. */

@@ -101,4 +101,21 @@ public class ProductService {
                 0
         );
     }
+
+    /** Search products by name/category and price range */
+    @Transactional(readOnly = true)
+    public List<ProductCreationResponse> searchProducts(String q, String category, BigDecimal minPrice, BigDecimal maxPrice) {
+        String safeQ = (q == null || q.isBlank()) ? "" : q;
+        String safeCategory = (category == null || category.isBlank()) ? null : category;
+
+        boolean hasAnyFilter = (safeCategory != null) || !safeQ.isBlank() || minPrice != null || maxPrice != null;
+
+        List<Product> products = hasAnyFilter
+                ? productRepository.searchProducts(safeQ, safeCategory, minPrice, maxPrice)
+                : productRepository.findAll();
+
+        return products.stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
 }

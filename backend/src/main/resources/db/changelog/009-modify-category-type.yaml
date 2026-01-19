@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-modify-category-type
+      author: nadim
+      preConditions:
+        - onFail: CONTINUE
+        - columnExists:
+            tableName: products
+            columnName: category
+      changes:
+        - modifyDataType:
+            tableName: products
+            columnName: category
+            newDataType: VARCHAR(255)

@@ -11,30 +11,36 @@ import {
   ProductCreationResponse,
 } from '@/types/product'
 
-const API_BASE_URL = 'http://localhost:8081/api'
+export interface Category {
+  id: number;
+  name: string;
+  icon?: string;
+}
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081/api'
 
 class ApiService {
   private async request<T>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<T> {
-    const url = `${API_BASE_URL}${endpoint}`
+    const url = `${API_BASE_URL}${endpoint}`;
 
     const config: RequestInit = {
+      // Prevent caching for dynamic/search endpoints
+      cache: 'no-store',
       headers: {
         'Content-Type': 'application/json',
         ...options.headers,
       },
       ...options,
-    }
+    };
 
-    const response = await fetch(url, config)
-
+    const response = await fetch(url, config);
     if (!response.ok) {
-      throw new Error(`API Error: ${response.status}`)
+      throw new Error(`API Error: ${response.status}`);
     }
-
-    return response.json()
+    return response.json();
   }
 
   // ---------- User Authentication APIs ----------
@@ -53,11 +59,17 @@ class ApiService {
   }
 
   // ---------- Product APIs ----------
-  async getProducts(): Promise<Product[]> {
-    return this.request<Product[]>('/products', { 
-      method: 'GET', 
-      headers: { Accept: 'application/json' } 
-    })
+  async getProducts(params?: { q?: string; category?: string; minPrice?: number; maxPrice?: number }) {
+    const search = new URLSearchParams();
+    if (params?.q?.trim()) search.append('q', params.q.trim());
+    if (params?.category?.trim()) search.append('category', params.category.trim());
+    if (typeof params?.minPrice === 'number') search.append('minPrice', params.minPrice.toString());
+    if (typeof params?.maxPrice === 'number') search.append('maxPrice', params.maxPrice.toString());
+
+    return this.request(`/products?${search.toString()}`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
   }
 
   async getProductById(id: number): Promise<ProductCreationResponse> {
@@ -68,10 +80,10 @@ class ApiService {
   }
 
   /** NEW: Get products belonging to a specific user for My Store */
-  async getMyProducts(userId: number): Promise<Product[]> {
-    return this.request<Product[]>(`/products/user/${userId}`, { 
-      method: 'GET' 
-    })
+  async getMyProducts(userId: number): Promise<ProductCreationResponse[]> {
+    return this.request<ProductCreationResponse[]>(`/products/user/${userId}`, {
+      method: 'GET',
+    });
   }
 
   /** UPDATED: Now requires userId to link the product to the owner */
@@ -105,6 +117,12 @@ class ApiService {
     const res = await fetch(`${API_BASE_URL}/products/${productId}/orders`, { method: 'POST' })
     if (!res.ok) throw new Error(`Order failed: ${res.status}`)
     return res.json()
+  }
+
+  async getEnabledCategories(): Promise<Category[]> {
+    return this.request<Category[]>('/categories', {
+      method: 'GET'
+    });
   }
 }
 
