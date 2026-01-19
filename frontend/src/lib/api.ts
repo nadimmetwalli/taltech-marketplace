@@ -118,6 +118,11 @@ class ApiService {
     return res.json()
   }
 
+  async deleteOrder(orderId: number): Promise<void> {
+    const res = await fetch(`${API_BASE_URL}/orders/${orderId}`, { method: 'DELETE' })
+    if (!res.ok && res.status !== 204) throw new Error('Delete order failed')
+  }
+
   async getEnabledCategories(): Promise<Category[]> {
     return this.request<Category[]>('/categories', {
       method: 'GET'

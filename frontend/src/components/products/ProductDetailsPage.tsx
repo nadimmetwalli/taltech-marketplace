@@ -20,6 +20,8 @@ export default function ProductDetailsPage({productId}: Props) {
   const {toast} = useToast();
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLiking, setIsLiking] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
 
   //Fetch data from the backend
   useEffect(() => {
@@ -37,6 +39,63 @@ export default function ProductDetailsPage({productId}: Props) {
     };
     fetchProduct();
   }, [productId]);
+
+  // Check if product is already liked and get orderId
+  const [likedOrderId, setLikedOrderId] = useState<number | null>(null);
+  
+  useEffect(() => {
+    const checkIfLiked = async () => {
+      try {
+        const orders = await apiService.getOrders();
+        const likedOrder = orders.find((order: { productId: number; id: number }) => order.productId === Number(productId));
+        if (likedOrder) {
+          setIsLiked(true);
+          setLikedOrderId(likedOrder.id);
+        } else {
+          setIsLiked(false);
+          setLikedOrderId(null);
+        }
+      } catch {
+        // If not logged in or error, just ignore
+      }
+    };
+    checkIfLiked();
+  }, [productId]);
+
+  const handleLike = async () => {
+    if (isLiking) return;
+    setIsLiking(true);
+    try {
+      if (isLiked && likedOrderId) {
+        // Unlike - delete the order
+        await apiService.deleteOrder(likedOrderId);
+        setIsLiked(false);
+        setLikedOrderId(null);
+        toast({
+          title: "Eemaldatud meeldivatest",
+          description: "Toode on meeldivatest eemaldatud"
+        });
+      } else {
+        // Like - create order
+        const order = await apiService.createQuickOrder(Number(productId));
+        setIsLiked(true);
+        setLikedOrderId(order.id);
+        toast({
+          title: "Lisatud meeldivate hulka! ❤️",
+          description: "Leiad toote menüüst 'Meeldivad tooted'"
+        });
+      }
+    } catch (error) {
+      console.error("Failed to toggle like", error);
+      toast({
+        title: "Viga",
+        description: "Tegevus ebaõnnestus",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLiking(false);
+    }
+  };
 
   const handleShare = async () => {
     await navigator.clipboard.writeText(window.location.href);
@@ -136,7 +195,12 @@ export default function ProductDetailsPage({productId}: Props) {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-4">
-            <Button variant="cherry" size="lg" className="flex-1 gap-2 h-14 text-lg">
+            <Button 
+              variant="cherry" 
+              size="lg" 
+              className="flex-1 gap-2 h-14 text-lg cursor-pointer hover:bg-cherry/90"
+              onClick={() => router.push(`/orders/confirm?productId=${product.id}&quantity=1`)}
+            >
               <ShoppingCart className="h-5 w-5" /> Osta kohe
             </Button>
             <Button variant="outline" size="lg" className="flex-1 gap-2 h-14 text-lg hover:bg-cherry/5">
@@ -145,8 +209,17 @@ export default function ProductDetailsPage({productId}: Props) {
           </div>
 
           <div className="flex gap-4">
-            <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-cherry transition-colors">
-              <Heart className="h-4 w-4" /> Salvesta sooviloendisse
+            <button 
+              onClick={handleLike}
+              disabled={isLiking}
+              className={`flex items-center gap-2 text-sm transition-colors ${
+                isLiked 
+                  ? 'text-cherry hover:text-cherry/70 cursor-pointer' 
+                  : 'text-muted-foreground hover:text-cherry cursor-pointer'
+              }`}
+            >
+              <Heart className={`h-4 w-4 ${isLiked ? 'fill-cherry' : ''}`} />
+              {isLiking ? (isLiked ? 'Eemaldamine...' : 'Lisamine...') : isLiked ? 'Meeldib!' : 'Salvesta sooviloendisse'}
             </button>
             <button onClick={handleShare} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-cherry transition-colors">
               <Share2 className="h-4 w-4" /> Jaga kuulutust
