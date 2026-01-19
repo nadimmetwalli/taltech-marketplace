@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { BookOpen, Sofa, Laptop, Bike, Shirt, MoreHorizontal, Volleyball, Watch } from "lucide-react";
 
 const CategoriesSection = () => {
@@ -24,8 +25,9 @@ const categories = [
         {/* Horizontal scroll on mobile, grid on desktop */}
         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide md:grid md:grid-cols-4 lg:grid-cols-8 md:overflow-visible md:pb-0">
           {categories.map((category) => (
-            <button 
-              key={category.name} 
+            <Link
+              key={category.name}
+              href={`/?category=${encodeURIComponent(category.name.toLowerCase())}`}
               className="flex flex-col items-center gap-3 min-w-[80px] group"
             >
               <div className={`w-16 h-16 rounded-full ${category.color} flex items-center justify-center transition-transform group-hover:scale-110`}>
@@ -35,7 +37,7 @@ const categories = [
               <span className="text-sm font-medium text-foreground whitespace-nowrap">
                 {category.name}
               </span>
-            </button>
+            </Link>
           ))}
         </div>
       </div>

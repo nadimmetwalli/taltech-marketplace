@@ -27,9 +27,26 @@ export default function ProductsIndex() {
   const searchParam = params.get("search") || params.get("q") || "";
 
   // Seed category filter from URL
+  // Canonical categories used across app (display labels)
+  const CATEGORY_OPTIONS = [
+    "Tehnika",
+    "Riided",
+    "Aksessuaarid",
+    "Sport & Vaba aeg",
+    "Transport",
+    "Konspektid",
+    "Mööbel",
+    "Muu",
+  ];
+
+  // Seed category filter from URL (case-insensitive mapping to canonical label)
   useEffect(() => {
-    if (categoryParam && !filters.categories.includes(categoryParam)) {
-      setFilters((f) => ({ ...f, categories: [categoryParam] }));
+    if (!categoryParam) return;
+    const match = CATEGORY_OPTIONS.find(
+      (c) => c.toLowerCase() === categoryParam.toLowerCase()
+    );
+    if (match && !filters.categories.includes(match)) {
+      setFilters((f) => ({ ...f, categories: [match] }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoryParam]);
@@ -55,16 +72,11 @@ export default function ProductsIndex() {
   }, [debouncedQ]);
 
   const filteredProducts = useMemo(() => {
+    const selectedCats = filters.categories.map((c) => c.toLowerCase());
     return (products || [])
       .filter((p) => {
-        if (filters.categories.length > 0 && !(p as any).category) {
-          // if product has no category field, keep it or exclude based on design; here exclude
-          return false;
-        }
-        if (filters.categories.length > 0) {
-          const cat = ((p as any).category || "") as string;
-          if (!filters.categories.includes(cat)) return false;
-        }
+        const cat = String(p.category ?? "").toLowerCase();
+        if (selectedCats.length > 0 && !selectedCats.includes(cat)) return false;
         const price = Number(p.price ?? 0);
         if (price < filters.minPrice || price > filters.maxPrice) return false;
         return true;

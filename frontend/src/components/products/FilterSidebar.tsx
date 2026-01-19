@@ -14,7 +14,17 @@ interface FilterSidebarProps {
 }
 
 // Translated categories
-const categories = ["Õpikud", "Tehnika", "Ühiselamu tarbed", "Linnaku teenused"];
+// Canonical category labels (match product data and homepage)
+const categories = [
+  "Tehnika",
+  "Riided",
+  "Aksessuaarid",
+  "Sport & Vaba aeg",
+  "Transport",
+  "Konspektid",
+  "Mööbel",
+  "Muu",
+];
 
 export function FilterSidebar({ filters, onChange }: FilterSidebarProps) {
   const toggleCategory = (category: string) => {

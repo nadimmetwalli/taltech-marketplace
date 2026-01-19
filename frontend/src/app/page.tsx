@@ -12,14 +12,28 @@ import { HomeSidebar } from "@/components/home/HomeSidebar";
 import ProductCard from "@/components/products/ProductCard";
 import { apiService } from "@/lib/api";
 import { Product } from "@/types/product";
-import { Loader2, LayoutGrid } from "lucide-react";
+import Link from "next/link";
+// Icons not used here; keep imports lean
 
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const searchParams = useSearchParams();
-  const activeCategory = searchParams.get("category") || "";
+  const activeCategoryParam = searchParams.get("category") || "";
+  const CATEGORY_OPTIONS = [
+    "Elektroonika",
+    "Riided",
+    "Aksessuaarid",
+    "Sport & Vaba aeg",
+    "Transport",
+    "Konspektid",
+    "Mööbel",
+    "Muu",
+  ];
+  const activeCategory = CATEGORY_OPTIONS.find(
+    (c) => c.toLowerCase() === activeCategoryParam.toLowerCase()
+  ) || "";
   const qParam = searchParams.get("q") || "";
   const debouncedSearch = useDebounce(qParam, 300);
 
@@ -33,7 +47,7 @@ export default function Home() {
           q: debouncedSearch,
           category: activeCategory,
         });
-        if (!cancelled) setProducts(data ?? []);
+        if (!cancelled) setProducts(Array.isArray(data) ? data as Product[] : []);
       } catch (e) {
         console.error("Failed to fetch products", e);
         if (!cancelled) setProducts([]);
@@ -71,7 +85,7 @@ export default function Home() {
             {/* Section header with View all link */}
             <div className="mt-6 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Värsked kuulutused</h2>
-              <a href="/products" className="text-sm text-cherry hover:underline">Vaata kõik</a>
+              <Link href="/products" className="text-sm text-cherry hover:underline">Vaata kõik</Link>
             </div>
 
             {/* Product grid */}
