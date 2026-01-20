@@ -32,4 +32,3 @@ services:
       - '8081:8081'
     volumes:
       - ./uploads:/app/uploads
-
