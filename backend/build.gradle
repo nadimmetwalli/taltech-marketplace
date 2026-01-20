@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'org.springframework.boot' version '3.5.6'
     id 'io.spring.dependency-management' version '1.1.7'
+    id 'jacoco'
 }
 
 group = 'ee.taltech'
@@ -29,27 +30,92 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-mail'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     runtimeOnly 'org.postgresql:postgresql'
-    
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
+
+    // Spring Boot Testcontainers integration
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+
+    // Testcontainers for Postgres integration tests
+    testImplementation 'org.testcontainers:junit-jupiter:1.20.4'
+    testImplementation 'org.testcontainers:postgresql:1.20.4'
+
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    
+
     // Lombok
     implementation 'org.projectlombok:lombok:1.18.30'
     annotationProcessor 'org.projectlombok:lombok:1.18.30'
     testImplementation 'org.projectlombok:lombok:1.18.30'
     testAnnotationProcessor 'org.projectlombok:lombok:1.18.30'
-    
+
     // MapStruct
     implementation 'org.mapstruct:mapstruct:1.5.5.Final'
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
-    
+
     // Liquibase
     implementation 'org.liquibase:liquibase-core:4.24.0'
 }
 
 tasks.named('test') {
     useJUnitPlatform()
+    maxParallelForks = 1
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+jacoco {
+    toolVersion = '0.8.10'
+}
+
+def jacocoExcludes = [
+        '**/dto/**',
+        '**/*Response*',
+        '**/*Request*',
+        '**/mapper/**',
+        '**/*MapperImpl*',
+        '**/*$*Builder*',
+        '**/generated/**',
+        '**/config/**',
+        '**/*Application*'
+]
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    classDirectories.setFrom(files(classDirectories.files.collect { f ->
+        fileTree(dir: f, exclude: jacocoExcludes)
+    }))
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+    dependsOn tasks.named('test')
+
+    violationRules {
+        rule {
+            element = 'BUNDLE'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+            limit {
+                counter = 'BRANCH'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+        }
+    }
+
+    classDirectories.setFrom(files(classDirectories.files.collect { f ->
+        fileTree(dir: f, exclude: jacocoExcludes)
+    }))
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('jacocoTestCoverageVerification')
 }
 
 // Disable plain jar to avoid duplicate JAR files
