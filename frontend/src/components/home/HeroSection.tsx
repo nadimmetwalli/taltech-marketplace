@@ -28,7 +28,7 @@ const HeroSectionContent = () => {
           {/* Main heading */}
           <h1 className="font-poppins text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-4 leading-tight">
             Tudengilt{" "}
-            <span className="text-cherry">Tudengile</span>
+            <span className="text-cherry">Tudengilehghghg</span>
           </h1>
 
           <p className="text-lg text-muted-foreground mb-8 max-w-lg mx-auto">
