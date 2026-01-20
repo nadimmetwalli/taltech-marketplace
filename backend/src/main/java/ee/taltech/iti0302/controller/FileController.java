@@ -1,5 +1,6 @@
 package ee.taltech.iti0302.controller;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,33 +17,33 @@ import java.util.UUID;
 @CrossOrigin(origins = "http://localhost:3000")
 public class FileController {
 
-    // Store files in a persistent directory
-    private static final String UPLOAD_DIR = "/app/uploads/images";
+    private final String uploadDir;
+
+    public FileController(@Value("${app.upload-dir:/app/uploads/images}") String uploadDir) {
+        this.uploadDir = uploadDir;
+    }
 
     @PostMapping("/upload")
     public ResponseEntity<FileUploadResponse> uploadFile(@RequestParam("file") MultipartFile file) {
         try {
-            // Validate file
             if (file.isEmpty()) {
                 return ResponseEntity.badRequest().build();
             }
 
-            // Generate unique filename
             String originalName = file.getOriginalFilename();
-            String extension = originalName != null ? originalName.substring(originalName.lastIndexOf(".")) : ".jpg";
+            String extension = (originalName != null && originalName.contains("."))
+                    ? originalName.substring(originalName.lastIndexOf("."))
+                    : ".jpg";
+
             String fileName = UUID.randomUUID() + extension;
 
-            // Create upload directory if it doesn't exist
-            Path uploadPath = Paths.get(UPLOAD_DIR);
+            Path uploadPath = Paths.get(uploadDir);
             Files.createDirectories(uploadPath);
 
-            // Save file
             Path filePath = uploadPath.resolve(fileName);
             Files.write(filePath, file.getBytes());
 
-            // Return file URL (for local development)
             String fileUrl = "/uploads/images/" + fileName;
-
             return ResponseEntity.ok(new FileUploadResponse(fileUrl));
 
         } catch (IOException e) {
@@ -50,7 +51,6 @@ public class FileController {
         }
     }
 
-    // Simple response DTO
     public static class FileUploadResponse {
         public String fileUrl;
 

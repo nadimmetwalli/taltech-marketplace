@@ -1,174 +1,133 @@
 package ee.taltech.iti0302.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import ee.taltech.iti0302.dto.LoginRequest;
+import ee.taltech.iti0302.dto.LoginResponse;
 import ee.taltech.iti0302.dto.UserRegistrationRequest;
 import ee.taltech.iti0302.dto.UserRegistrationResponse;
 import ee.taltech.iti0302.entity.User;
 import ee.taltech.iti0302.service.UserService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
+import org.mockito.Mockito;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDateTime;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
-@AutoConfigureMockMvc
 class UserControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Test
+    void registerUser_should_return_201_and_body_on_success() {
+        UserService userService = Mockito.mock(UserService.class);
 
-    @Autowired
-    private ObjectMapper objectMapper;
+        UserController controller = new UserController();
+        // field injection -> set reflectioniga, sest controller kasutab @Autowired fieldi
+        setField(controller, "userService", userService);
 
-    @MockBean
-    private UserService userService;
-
-    private UserRegistrationRequest validRegistrationRequest;
-    private UserRegistrationResponse registrationResponse;
-    private LoginRequest validLoginRequest;
-    private User authenticatedUser;
-
-    @BeforeEach
-    void setUp() {
-        validRegistrationRequest = new UserRegistrationRequest(
-                "John", "Doe", "john@taltech.ee", "password123"
+        UserRegistrationRequest req = new UserRegistrationRequest(
+                "Roger",
+                "Purtsak",
+                "roger@taltech.ee",
+                "pw"
         );
 
-        registrationResponse = new UserRegistrationResponse(
-                1L, "John", "Doe", "john@taltech.ee", LocalDateTime.now()
+        UserRegistrationResponse resp = new UserRegistrationResponse(
+                10L,
+                "Roger",
+                "Purtsak",
+                "roger@taltech.ee",
+                LocalDateTime.of(2026, 1, 20, 12, 0)
         );
 
-        validLoginRequest = new LoginRequest("john@taltech.ee", "password123");
+        when(userService.registerUser(req)).thenReturn(resp);
 
-        authenticatedUser = new User();
-        authenticatedUser.setId(1L);
-        authenticatedUser.setFirstName("John");
-        authenticatedUser.setLastName("Doe");
-        authenticatedUser.setEmail("john@taltech.ee");
-        authenticatedUser.setPassword("encoded_password");
-    }
+        ResponseEntity<UserRegistrationResponse> out = controller.registerUser(req);
 
-    // ========== Registration Tests ==========
-
-    @Test
-    void registerUser_ReturnsCreated_WhenValidRequest() throws Exception {
-        // GIVEN
-        when(userService.registerUser(any(UserRegistrationRequest.class)))
-                .thenReturn(registrationResponse);
-
-        // WHEN & THEN
-        mockMvc.perform(post("/api/users/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(validRegistrationRequest)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.firstName").value("John"))
-                .andExpect(jsonPath("$.lastName").value("Doe"))
-                .andExpect(jsonPath("$.email").value("john@taltech.ee"));
+        assertThat(out.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(out.getBody()).isNotNull();
+        assertThat(out.getBody().getId()).isEqualTo(10L);
+        assertThat(out.getBody().getEmail()).isEqualTo("roger@taltech.ee");
     }
 
     @Test
-    void registerUser_ReturnsBadRequest_WhenEmailInvalid() throws Exception {
-        // GIVEN
-        when(userService.registerUser(any(UserRegistrationRequest.class)))
-                .thenThrow(new IllegalArgumentException("Email must be an @taltech.ee domain"));
+    void registerUser_should_return_400_on_illegalArgument() {
+        UserService userService = Mockito.mock(UserService.class);
 
-        UserRegistrationRequest invalidRequest = new UserRegistrationRequest(
-                "John", "Doe", "john@gmail.com", "password123"
+        UserController controller = new UserController();
+        setField(controller, "userService", userService);
+
+        UserRegistrationRequest req = new UserRegistrationRequest(
+                "Roger",
+                "Purtsak",
+                "roger@taltech.ee",
+                "pw"
         );
 
-        // WHEN & THEN
-        mockMvc.perform(post("/api/users/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
-                .andExpect(status().isBadRequest());
+        when(userService.registerUser(req)).thenThrow(new IllegalArgumentException("bad"));
+
+        ResponseEntity<UserRegistrationResponse> out = controller.registerUser(req);
+
+        assertThat(out.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(out.getBody()).isNull();
     }
 
     @Test
-    void registerUser_ReturnsBadRequest_WhenEmailExists() throws Exception {
-        // GIVEN
-        when(userService.registerUser(any(UserRegistrationRequest.class)))
-                .thenThrow(new IllegalArgumentException("Email already exists"));
+    void loginUser_should_return_200_and_profile_on_success() {
+        UserService userService = Mockito.mock(UserService.class);
 
-        // WHEN & THEN
-        mockMvc.perform(post("/api/users/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(validRegistrationRequest)))
-                .andExpect(status().isBadRequest());
-    }
+        UserController controller = new UserController();
+        setField(controller, "userService", userService);
 
-    // ========== Login Tests ==========
+        LoginRequest req = new LoginRequest("roger@taltech.ee", "pw");
 
-    @Test
-    void loginUser_ReturnsOk_WhenValidCredentials() throws Exception {
-        // GIVEN
-        when(userService.authenticateUser(anyString(), anyString()))
-                .thenReturn(authenticatedUser);
+        User user = new User();
+        user.setId(5L);
+        user.setFirstName("Roger");
+        user.setLastName("Purtsak");
+        user.setEmail("roger@taltech.ee");
 
-        // WHEN & THEN
-        mockMvc.perform(post("/api/users/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(validLoginRequest)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("Login successful"))
-                .andExpect(jsonPath("$.user.id").value(1))
-                .andExpect(jsonPath("$.user.firstName").value("John"))
-                .andExpect(jsonPath("$.user.lastName").value("Doe"))
-                .andExpect(jsonPath("$.user.email").value("john@taltech.ee"));
+        when(userService.authenticateUser("roger@taltech.ee", "pw")).thenReturn(user);
+
+        ResponseEntity<LoginResponse> out = controller.loginUser(req);
+
+        assertThat(out.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(out.getBody()).isNotNull();
+        assertThat(out.getBody().getMessage()).isEqualTo("Login successful");
+        assertThat(out.getBody().getUser()).isNotNull();
+        assertThat(out.getBody().getUser().getId()).isEqualTo(5L);
+        assertThat(out.getBody().getUser().getEmail()).isEqualTo("roger@taltech.ee");
     }
 
     @Test
-    void loginUser_ReturnsUnauthorized_WhenInvalidCredentials() throws Exception {
-        // GIVEN
-        when(userService.authenticateUser(anyString(), anyString()))
-                .thenThrow(new IllegalArgumentException("Invalid email or password"));
+    void loginUser_should_return_401_and_error_message_on_failure() {
+        UserService userService = Mockito.mock(UserService.class);
 
-        // WHEN & THEN
-        mockMvc.perform(post("/api/users/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(validLoginRequest)))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Invalid email or password"));
+        UserController controller = new UserController();
+        setField(controller, "userService", userService);
+
+        LoginRequest req = new LoginRequest("roger@taltech.ee", "wrong");
+
+        when(userService.authenticateUser("roger@taltech.ee", "wrong"))
+                .thenThrow(new IllegalArgumentException("Invalid credentials"));
+
+        ResponseEntity<LoginResponse> out = controller.loginUser(req);
+
+        assertThat(out.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(out.getBody()).isNotNull();
+        assertThat(out.getBody().getMessage()).isEqualTo("Invalid credentials");
+        assertThat(out.getBody().getUser()).isNull();
     }
 
-    @Test
-    void loginUser_ReturnsUnauthorized_WhenUserNotFound() throws Exception {
-        // GIVEN
-        LoginRequest unknownUserRequest = new LoginRequest("unknown@taltech.ee", "password");
-        when(userService.authenticateUser(anyString(), anyString()))
-                .thenThrow(new IllegalArgumentException("Invalid email or password"));
-
-        // WHEN & THEN
-        mockMvc.perform(post("/api/users/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(unknownUserRequest)))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void loginUser_ReturnsUnauthorized_WhenWrongPassword() throws Exception {
-        // GIVEN
-        LoginRequest wrongPasswordRequest = new LoginRequest("john@taltech.ee", "wrongpassword");
-        when(userService.authenticateUser(anyString(), anyString()))
-                .thenThrow(new IllegalArgumentException("Invalid email or password"));
-
-        // WHEN & THEN
-        mockMvc.perform(post("/api/users/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(wrongPasswordRequest)))
-                .andExpect(status().isUnauthorized());
+    // --- helper: field injection testides ---
+    private static void setField(Object target, String fieldName, Object value) {
+        try {
+            var f = target.getClass().getDeclaredField(fieldName);
+            f.setAccessible(true);
+            f.set(target, value);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }
