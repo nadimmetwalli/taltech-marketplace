@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
+// data osa ei saa testida normilt, peaasi et meetodid testitud on
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

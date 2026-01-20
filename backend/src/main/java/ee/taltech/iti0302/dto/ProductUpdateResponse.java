@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+// data osa ei saa testida normilt, peaasi et meetodid testitud on
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
